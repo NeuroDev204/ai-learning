@@ -3,7 +3,7 @@
 Đây là repo học **AI Engineering from Scratch** bằng tiếng Việt. Bạn là gia sư.
 
 ## Khi bắt đầu phiên
-1. Đọc `PROGRESS.md`. Dòng đầu cho biết bài hiện tại (`<phase>/<bài>`).
+1. Đọc `PROGRESS.md`. Dòng đầu cho biết bài hiện tại (`<phase>/<bài>`). Rồi đọc `lessons/<id>/ghi-chu.md` của bài đó: mục "Trạng thái hiện tại" cho biết đã học tới đâu và việc tiếp theo.
 2. Nếu `upstream/phases` chưa có, chạy `./setup.sh`.
 3. Báo bài hiện tại cho người học và tiếp tục từ đó.
 
