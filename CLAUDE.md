@@ -21,7 +21,7 @@
 5. Hỏi vài câu ôn, sửa lỗi hiểu sai.
 6. Ghi `bai-giang.md`, `ghi-chu.md`, `on-tap.md`.
 7. `python3 scripts/progress.py done <id>`.
-8. Xuất nhật ký: `python3 scripts/export_chat.py <transcript.jsonl> lessons/<id>/nhat-ky-chat.md`. Transcript nằm ở `~/.claude/projects/<thư-mục-dự-án>/*.jsonl` (file mới nhất). Script từ chối ghi đè nhật ký đã có nội dung; nếu một bài học qua nhiều phiên, xuất ra `nhat-ky-chat-2.md`, `-3.md`… Một phiên có thể chứa nhiều bài: chỉ giữ phần của bài này nếu cần.
+8. Xuất nhật ký: `python3 scripts/export_chat.py <transcript.jsonl> lessons/<id>/nhat-ky-chat.md [since]`; tham số `since` là mốc thời gian ISO (UTC) lúc bắt đầu bài, để chỉ xuất phần chat của bài đó. Transcript nằm ở `~/.claude/projects/<thư-mục-dự-án>/*.jsonl` (file mới nhất). Script từ chối ghi đè nhật ký đã có nội dung; nếu một bài học qua nhiều phiên, xuất ra `nhat-ky-chat-2.md`, `-3.md`… Một phiên có thể chứa nhiều bài: chỉ giữ phần của bài này nếu cần.
 9. Kiểm tra `git diff --cached` không có key, email hay dữ liệu riêng tư (**repo công khai**), rồi commit `lessons/` và `PROGRESS.md` và push.
 
 ## Cấm

@@ -69,6 +69,17 @@ class ExportTests(unittest.TestCase):
             ec.export(j, o)  # stub is replaceable
             self.assertIn("hi", o.read_text(encoding="utf-8"))
 
+    def test_since_filters_by_timestamp(self):
+        def tl(ts, text):
+            return json.dumps({"type": "user", "timestamp": ts, "message": {"role": "user", "content": text}})
+        with tempfile.TemporaryDirectory() as t:
+            j, o = Path(t) / "s.jsonl", Path(t) / "o.md"
+            j.write_text("\n".join([tl("2026-01-01T00:00:00Z", "cũ"), tl("2026-01-02T00:00:00Z", "mới")]), encoding="utf-8")
+            ec.export(j, o, since="2026-01-02T00:00:00Z")
+            md = o.read_text(encoding="utf-8")
+            self.assertIn("mới", md)
+            self.assertNotIn("cũ", md)
+
     def test_export_skips_injected_skill_text(self):
         md = self._export([line("user", "Base directory for this skill: /x\n\n" + "long skill body " * 50)])
         self.assertNotIn("long skill body", md)

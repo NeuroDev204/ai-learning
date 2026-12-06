@@ -53,7 +53,7 @@ def _text(content, max_tool_chars: int) -> str:
     return "\n\n".join(p for p in parts if p)
 
 
-def export(jsonl: Path, out: Path, max_tool_chars: int = 500) -> None:
+def export(jsonl: Path, out: Path, max_tool_chars: int = 500, since: str = "") -> None:
     if out.exists():
         old = out.read_text(encoding="utf-8").strip().splitlines()
         if len(old) > 3:  # more than the scaffold stub: real content, never overwrite
@@ -66,6 +66,8 @@ def export(jsonl: Path, out: Path, max_tool_chars: int = 500) -> None:
             continue
         if d.get("type") not in ("user", "assistant"):
             continue
+        if since and d.get("timestamp", "") < since:  # ISO-8601 UTC strings sort lexically
+            continue
         msg = d.get("message") or {}
         body = REMINDER.sub("", _text(msg.get("content"), max_tool_chars)).strip()
         if body and not body.startswith("Base directory for this skill"):
@@ -75,6 +77,6 @@ def export(jsonl: Path, out: Path, max_tool_chars: int = 500) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("usage: export_chat.py <session.jsonl> <out.md>")
-    export(Path(sys.argv[1]), Path(sys.argv[2]))
+    if len(sys.argv) not in (3, 4):
+        sys.exit("usage: export_chat.py <session.jsonl> <out.md> [since-ISO-timestamp]")
+    export(Path(sys.argv[1]), Path(sys.argv[2]), since=sys.argv[3] if len(sys.argv) == 4 else "")

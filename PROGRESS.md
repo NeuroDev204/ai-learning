@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/01-linear-algebra-intuition
+Bài hiện tại: 01-math-foundations/02-vectors-matrices-operations
 
 
 ## 00-setup-and-tooling
@@ -19,7 +19,7 @@ Bài hiện tại: 01-math-foundations/01-linear-algebra-intuition
 
 ## 01-math-foundations
 
-- [ ] 01-math-foundations/01-linear-algebra-intuition
+- [x] 01-math-foundations/01-linear-algebra-intuition
 - [ ] 01-math-foundations/02-vectors-matrices-operations
 - [ ] 01-math-foundations/03-matrix-transformations
 - [ ] 01-math-foundations/04-calculus-for-ml
