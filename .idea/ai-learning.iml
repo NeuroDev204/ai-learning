@@ -8,6 +8,9 @@
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PackageRequirementsSettings" />
+  <component name="PyDocumentationSettings">
+    <option name="format" value="PLAIN" />
+  </component>
   <component name="ReSTService" />
   <component name="TemplatesService">
     <option name="TEMPLATE_FOLDERS">
@@ -15,5 +18,8 @@
         <option value="$MODULE_DIR$/upstream/skills/motion-figure/templates" />
       </list>
     </option>
+  </component>
+  <component name="TestRunnerService">
+    <option name="PROJECT_TEST_RUNNER" value="py.test" />
   </component>
 </module>

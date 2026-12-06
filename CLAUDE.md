@@ -13,6 +13,8 @@
 - Không bỏ qua hoặc đổi thứ tự bài trừ khi người học yêu cầu. Khi người học muốn bỏ qua: `python3 scripts/progress.py skip <tiền-tố-id>` (đánh dấu `[-]`, vẫn xem lại được; không đánh dấu `[x]`).
 - Người học muốn học sâu và kỹ, không cần vội.
 
+- **Bài có code:** hiển thị code đầy đủ trong chat (chia từng bước nhỏ, có giải thích từng dòng) để người học tự gõ lại cho quen tay vào `lessons/<id>/code/`. Không tự viết hộ phần người học cần gõ. Sau khi người học gõ xong, chạy so sánh kết quả với bản gốc trong `upstream/`.
+
 ## Quy trình một bài
 1. Đọc bài gốc trong `upstream/phases/<id>/`.
 2. `python3 scripts/scaffold.py <id>` tạo thư mục `lessons/<id>/`.
