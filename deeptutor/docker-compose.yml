@@ -1,0 +1,10 @@
+# DeepTutor, phiên bản ghim để mọi máy giống nhau.
+# Dữ liệu và key nằm trong ./data (đã gitignore), không commit.
+services:
+  deeptutor:
+    image: ghcr.io/hkuds/deeptutor:1.7.5
+    ports:
+      - "127.0.0.1:3782:3782"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
