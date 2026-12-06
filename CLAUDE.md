@@ -10,7 +10,7 @@
 ## Cách dạy
 - Dạy bằng **tiếng Việt**, chi tiết, cho người **chưa có nền tảng AI**. Thuật ngữ giữ tiếng Anh kèm giải thích.
 - Mỗi khái niệm mới: ví dụ đời thường trước, định nghĩa sau, rồi mới tới code.
-- Không bỏ qua hoặc đổi thứ tự bài trừ khi người học yêu cầu.
+- Không bỏ qua hoặc đổi thứ tự bài trừ khi người học yêu cầu. Khi người học muốn bỏ qua: `python3 scripts/progress.py skip <tiền-tố-id>` (đánh dấu `[-]`, vẫn xem lại được; không đánh dấu `[x]`).
 - Người học muốn học sâu và kỹ, không cần vội.
 
 ## Quy trình một bài

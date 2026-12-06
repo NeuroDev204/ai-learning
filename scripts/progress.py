@@ -21,13 +21,17 @@ def parse_done(text: str) -> set[str]:
     return set(re.findall(r"^- \[x\] (\S+)$", text, re.M))
 
 
+def parse_skipped(text: str) -> set[str]:
+    return set(re.findall(r"^- \[-\] (\S+)$", text, re.M))
+
+
 def next_lesson(text: str) -> str | None:
     m = re.search(r"^- \[ \] (\S+)$", text, re.M)
     return m.group(1) if m else None
 
 
-def render(lessons: list[str], done: set[str]) -> str:
-    pending = next((i for i in lessons if i not in done), None)
+def render(lessons: list[str], done: set[str], skipped: set[str] = frozenset()) -> str:
+    pending = next((i for i in lessons if i not in done and i not in skipped), None)
     out = [f"{HEAD}{pending or 'hoàn thành'}", ""]
     phase = None
     for i in lessons:
@@ -35,13 +39,15 @@ def render(lessons: list[str], done: set[str]) -> str:
         if p != phase:
             phase = p
             out += ["", f"## {p}", ""]
-        out.append(f"- [{'x' if i in done else ' '}] {i}")
+        out.append(f"- [{'x' if i in done else '-' if i in skipped else ' '}] {i}")
     return "\n".join(out) + "\n"
 
 
-def regen(upstream: Path, path: Path, extra_done: set[str] = frozenset()) -> str:
-    done = (parse_done(path.read_text(encoding="utf-8")) if path.exists() else set()) | set(extra_done)
-    text = render(list_lessons(upstream), done)
+def regen(upstream: Path, path: Path, extra_done: set[str] = frozenset(), extra_skipped: set[str] = frozenset()) -> str:
+    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    done = parse_done(old) | set(extra_done)
+    skipped = (parse_skipped(old) | set(extra_skipped)) - done
+    text = render(list_lessons(upstream), done, skipped)
     path.write_text(text, encoding="utf-8")
     return text
 
@@ -52,11 +58,21 @@ def mark_done(upstream: Path, path: Path, lesson_id: str) -> str:
     return regen(upstream, path, {lesson_id})
 
 
+def skip(upstream: Path, path: Path, prefix: str) -> str:
+    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    hit = {i for i in list_lessons(upstream) if i.startswith(prefix)} - parse_done(old)
+    if not hit:
+        raise ValueError(f"no undone lesson starts with: {prefix}")
+    return regen(upstream, path, extra_skipped=hit)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1:2]
     if cmd == ["regen"]:
         regen(UPSTREAM, PROGRESS)
     elif cmd == ["done"] and len(sys.argv) == 3:
         mark_done(UPSTREAM, PROGRESS, sys.argv[2])
+    elif cmd == ["skip"] and len(sys.argv) == 3:
+        skip(UPSTREAM, PROGRESS, sys.argv[2])
     else:
-        sys.exit("usage: progress.py regen | done <lesson-id>")
+        sys.exit("usage: progress.py regen | done <lesson-id> | skip <id-prefix>")

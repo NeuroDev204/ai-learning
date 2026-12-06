@@ -48,6 +48,23 @@ class ProgressTests(unittest.TestCase):
         self.assertIsNone(progress.next_lesson(text))
         self.assertTrue(text.startswith("Bài hiện tại: hoàn thành"))
 
+    def test_skipped_is_kept_and_not_next(self):
+        ids = progress.list_lessons(self.up)
+        text = progress.render(ids, {"00-a/01-x"}, {"00-a/02-y"})
+        self.assertIn("- [-] 00-a/02-y", text)
+        self.assertEqual(progress.next_lesson(text), "01-b/01-x")
+        self.assertEqual(progress.parse_skipped(text), {"00-a/02-y"})
+        self.assertEqual(progress.parse_done(text), {"00-a/01-x"})
+
+    def test_skip_prefix_skips_only_undone(self):
+        p = Path(self.tmp.name) / "P.md"
+        progress.mark_done(self.up, p, "00-a/01-x")
+        text = progress.skip(self.up, p, "00-a/")
+        self.assertEqual(progress.parse_done(text), {"00-a/01-x"})
+        self.assertEqual(progress.parse_skipped(text), {"00-a/02-y"})
+        with self.assertRaises(ValueError):
+            progress.skip(self.up, p, "zzz")
+
     def test_done_unknown_id_raises(self):
         with self.assertRaises(ValueError):
             progress.mark_done(self.up, Path(self.tmp.name) / "P.md", "nope/nope")

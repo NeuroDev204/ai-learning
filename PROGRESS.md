@@ -1,21 +1,21 @@
-Bài hiện tại: 00-setup-and-tooling/02-git-and-collaboration
+Bài hiện tại: 01-math-foundations/01-linear-algebra-intuition
 
 
 ## 00-setup-and-tooling
 
 - [x] 00-setup-and-tooling/01-dev-environment
-- [ ] 00-setup-and-tooling/02-git-and-collaboration
-- [ ] 00-setup-and-tooling/03-gpu-setup-and-cloud
-- [ ] 00-setup-and-tooling/04-apis-and-keys
-- [ ] 00-setup-and-tooling/05-jupyter-notebooks
-- [ ] 00-setup-and-tooling/06-python-environments
-- [ ] 00-setup-and-tooling/07-docker-for-ai
-- [ ] 00-setup-and-tooling/08-editor-setup
-- [ ] 00-setup-and-tooling/09-data-management
-- [ ] 00-setup-and-tooling/10-terminal-and-shell
-- [ ] 00-setup-and-tooling/11-linux-for-ai
-- [ ] 00-setup-and-tooling/12-debugging-and-profiling
-- [ ] 00-setup-and-tooling/13-python-for-ai-engineering
+- [-] 00-setup-and-tooling/02-git-and-collaboration
+- [-] 00-setup-and-tooling/03-gpu-setup-and-cloud
+- [-] 00-setup-and-tooling/04-apis-and-keys
+- [-] 00-setup-and-tooling/05-jupyter-notebooks
+- [-] 00-setup-and-tooling/06-python-environments
+- [-] 00-setup-and-tooling/07-docker-for-ai
+- [-] 00-setup-and-tooling/08-editor-setup
+- [-] 00-setup-and-tooling/09-data-management
+- [-] 00-setup-and-tooling/10-terminal-and-shell
+- [-] 00-setup-and-tooling/11-linux-for-ai
+- [-] 00-setup-and-tooling/12-debugging-and-profiling
+- [-] 00-setup-and-tooling/13-python-for-ai-engineering
 
 ## 01-math-foundations
 
