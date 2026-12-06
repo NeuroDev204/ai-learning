@@ -1,9 +1,9 @@
-Bài hiện tại: 00-setup-and-tooling/01-dev-environment
+Bài hiện tại: 00-setup-and-tooling/02-git-and-collaboration
 
 
 ## 00-setup-and-tooling
 
-- [ ] 00-setup-and-tooling/01-dev-environment
+- [x] 00-setup-and-tooling/01-dev-environment
 - [ ] 00-setup-and-tooling/02-git-and-collaboration
 - [ ] 00-setup-and-tooling/03-gpu-setup-and-cloud
 - [ ] 00-setup-and-tooling/04-apis-and-keys
