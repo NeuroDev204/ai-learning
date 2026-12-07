@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/03-matrix-transformations
+Bài hiện tại: 01-math-foundations/04-calculus-for-ml
 
 
 ## 00-setup-and-tooling
@@ -21,7 +21,7 @@ Bài hiện tại: 01-math-foundations/03-matrix-transformations
 
 - [x] 01-math-foundations/01-linear-algebra-intuition
 - [x] 01-math-foundations/02-vectors-matrices-operations
-- [ ] 01-math-foundations/03-matrix-transformations
+- [x] 01-math-foundations/03-matrix-transformations
 - [ ] 01-math-foundations/04-calculus-for-ml
 - [ ] 01-math-foundations/05-chain-rule-and-autodiff
 - [ ] 01-math-foundations/06-probability-and-distributions
