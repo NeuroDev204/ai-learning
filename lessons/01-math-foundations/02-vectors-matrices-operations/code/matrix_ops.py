@@ -94,7 +94,22 @@ class Matrix:
         a, b = self.data[0]
         c, d = self.data[1]
         return Matrix([[d, -b], [-c, a]]).scalar_multiply(1 / det)
-
+    def inverse_3x3(self):
+        if self.shape != (3, 3):
+            raise ValueError("inverse_3x3 require 3x3 matrix")
+        det = self.determinant()
+        if det == 0:
+            raise ValueError("Matrix is singular (determinant =0), no inverse")
+        cofactors = []
+        for i in range(3):
+            hang = []
+            for j in range(3):
+                minor = Matrix([row[:j] + row[j + 1:]
+                                for k, row in enumerate(self.data) if k != i])
+                hang.append(((-1) ** (i + j)) * minor.determinant())
+            cofactors.append(hang)
+        adjugate = Matrix(cofactors).T
+        return adjugate.scalar_multiply(1 / det)
     @staticmethod
     def identity(n):
        return Matrix([[1 if i == j else 0 for j in range(n)] for i in range(n)])
@@ -112,3 +127,4 @@ if __name__ == "__main__":
     z = W @ x + b
     print ("z = ", z)
     print("relu(z) = ", relu_matrix(z))
+
