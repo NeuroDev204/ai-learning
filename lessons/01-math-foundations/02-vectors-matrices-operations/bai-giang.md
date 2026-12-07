@@ -25,7 +25,11 @@ Làm theo 4 bước; chi tiết đầy đủ từng dòng có trong bản gốc 
 
 Chạy: `python3 lessons/01-math-foundations/02-vectors-matrices-operations/code/matrix_ops.py`.
 
-## Phần còn lại của bài (chưa học)
-- "Use It": NumPy (`A * B`, `A @ B`, `A.T`, `np.linalg.det`, `np.linalg.inv`, broadcasting). Cần `uv venv` + `uv pip install numpy` (máy chưa có NumPy, hỏi người học trước khi cài).
-- Bài tập 1-3 (xác minh nghịch đảo, nghịch đảo 3×3, mạng 2 lớp 3→4→2).
-- Câu hỏi ôn.
+## Use It: NumPy (code/numpy_ops.py)
+- `A * B` (từng phần tử), `A @ B`, `A.T`, `np.linalg.det`, `np.linalg.inv` (mọi cỡ), `np.eye(n)`, `np.maximum(0, z)` cho ReLU.
+- Cùng kết quả với lớp `Matrix` tự viết, nhưng chạy bằng C nên nhanh hơn nhiều. `det` của NumPy ra -2.0000000000000004 do sai số float (tính bằng phân rã LU).
+
+## Bài tập
+1. `code/bai_tap_1.py`: kiểm tra `A @ A.inverse_2x2()` ra ma trận đơn vị với 3 ma trận; so gần đúng `abs(a - b) < 1e-9` vì sai số float. Ma trận [[1,2],[2,4]] có det = 0 nên báo lỗi singular.
+2. `inverse_3x3` trong `matrix_ops.py` + `code/bai_tap_2.py`: nghịch đảo = adjugate / det; adjugate = chuyển vị của ma trận cofactor; cofactor[i][j] = (-1)^(i+j) × det(minor bỏ hàng i, cột j). Khớp `np.linalg.inv` (`np.allclose`).
+3. `code/bai_tap_3.py`: mạng 2 lớp 3→4→2, `h = relu(W1 @ x + b1)` (4×1), `y = W2 @ h + b2` (2×1), lớp cuối không ReLU; `random.seed(0)`, `assert` kiểm tra shape.
