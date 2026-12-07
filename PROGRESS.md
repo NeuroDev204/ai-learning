@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/04-calculus-for-ml
+Bài hiện tại: 01-math-foundations/05-chain-rule-and-autodiff
 
 
 ## 00-setup-and-tooling
@@ -22,7 +22,7 @@ Bài hiện tại: 01-math-foundations/04-calculus-for-ml
 - [x] 01-math-foundations/01-linear-algebra-intuition
 - [x] 01-math-foundations/02-vectors-matrices-operations
 - [x] 01-math-foundations/03-matrix-transformations
-- [ ] 01-math-foundations/04-calculus-for-ml
+- [x] 01-math-foundations/04-calculus-for-ml
 - [ ] 01-math-foundations/05-chain-rule-and-autodiff
 - [ ] 01-math-foundations/06-probability-and-distributions
 - [ ] 01-math-foundations/07-bayes-theorem
