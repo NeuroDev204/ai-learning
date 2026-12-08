@@ -21,6 +21,6 @@ def expr(x):
 
 ad, num, diff = gradient_check(expr, 0.5)
 print(f"Autodiff:   {ad:.8f}")
-print(f"Numerical:  {num:.8f}")
+print(f"Numerical: {num:.8f}")
 print(f"Difference: {diff:.2e}")
 print("Dung?", diff < 1e-5)
