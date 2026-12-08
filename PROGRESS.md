@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/05-chain-rule-and-autodiff
+Bài hiện tại: 01-math-foundations/06-probability-and-distributions
 
 
 ## 00-setup-and-tooling
@@ -23,7 +23,7 @@ Bài hiện tại: 01-math-foundations/05-chain-rule-and-autodiff
 - [x] 01-math-foundations/02-vectors-matrices-operations
 - [x] 01-math-foundations/03-matrix-transformations
 - [x] 01-math-foundations/04-calculus-for-ml
-- [ ] 01-math-foundations/05-chain-rule-and-autodiff
+- [x] 01-math-foundations/05-chain-rule-and-autodiff
 - [ ] 01-math-foundations/06-probability-and-distributions
 - [ ] 01-math-foundations/07-bayes-theorem
 - [ ] 01-math-foundations/08-optimization
