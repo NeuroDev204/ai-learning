@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/07-bayes-theorem
+Bài hiện tại: 01-math-foundations/08-optimization
 
 
 ## 00-setup-and-tooling
@@ -25,7 +25,7 @@ Bài hiện tại: 01-math-foundations/07-bayes-theorem
 - [x] 01-math-foundations/04-calculus-for-ml
 - [x] 01-math-foundations/05-chain-rule-and-autodiff
 - [x] 01-math-foundations/06-probability-and-distributions
-- [ ] 01-math-foundations/07-bayes-theorem
+- [x] 01-math-foundations/07-bayes-theorem
 - [ ] 01-math-foundations/08-optimization
 - [ ] 01-math-foundations/09-information-theory
 - [ ] 01-math-foundations/10-dimensionality-reduction
