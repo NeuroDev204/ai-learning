@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/10-dimensionality-reduction
+Bài hiện tại: 01-math-foundations/11-singular-value-decomposition
 
 
 ## 00-setup-and-tooling
@@ -28,7 +28,7 @@ Bài hiện tại: 01-math-foundations/10-dimensionality-reduction
 - [x] 01-math-foundations/07-bayes-theorem
 - [x] 01-math-foundations/08-optimization
 - [x] 01-math-foundations/09-information-theory
-- [ ] 01-math-foundations/10-dimensionality-reduction
+- [x] 01-math-foundations/10-dimensionality-reduction
 - [ ] 01-math-foundations/11-singular-value-decomposition
 - [ ] 01-math-foundations/12-tensor-operations
 - [ ] 01-math-foundations/13-numerical-stability
