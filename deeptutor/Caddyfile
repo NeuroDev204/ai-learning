@@ -1,8 +1,0 @@
-# Reverse proxy công khai cho DeepTutor: HTTPS tự động (Let's Encrypt) + lớp mật khẩu basic_auth.
-# Giá trị lấy từ deeptutor/.env (gitignore) qua biến môi trường của container caddy.
-{$DEEPTUTOR_DOMAIN} {
-	basic_auth {
-		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
-	}
-	reverse_proxy deeptutor:3782
-}

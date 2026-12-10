@@ -32,31 +32,16 @@ curl -s 127.0.0.1:3782/api/auth/is_first_user   # false = đã có admin
 
 ## 3. Truy cập từ mạng ngoài (Cloudflare Tunnel)
 
-1. Cloudflare dashboard → **Zero Trust → Networks → Tunnels → Create tunnel** (loại Cloudflared). Chọn Docker và copy token.
-2. Trong tunnel, vào **Public Hostname**: đặt `<subdomain>.<tên-miền>`, Service là `HTTP`, URL là `deeptutor:3782`.
-3. Tạo `deeptutor/.env` (đã gitignore) từ `.env.example` rồi điền `TUNNEL_TOKEN=...`.
-4. Chạy `docker compose --profile tunnel up -d`.
+Đang chạy tại https://tutor.neuro.io.vn. Router không cần mở port nào: \`cloudflared\` tự kết nối ra Cloudflare.
 
-**Khuyên làm thêm: Cloudflare Access.** Vào Zero Trust → **Access → Applications → Add → Self-hosted**, domain là subdomain ở trên. Tạo policy Allow, Include → Emails → email của bạn. Đăng nhập bằng One-time PIN. Khi đó người lạ không thấy được cả trang đăng nhập.
+- DNS của \`neuro.io.vn\` nằm ở **Cloudflare** (nameserver \`coen\`/\`liv.ns.cloudflare.com\`, đặt ở Vietnix). Các site Vercel dùng bản ghi **DNS only** (mây xám): \`A @ 76.76.21.21\`, \`CNAME www\` và \`CNAME morphix\` trỏ tới \`cname.vercel-dns.com\`.
+- \`tutor\` là bản ghi CNAME trỏ tới \`<tunnel-id>.cfargotunnel.com\` (proxied).
+- Tunnel \`deeptutor\` tạo ở Zero Trust → Networks → Tunnels. Token của nó nằm ở \`TUNNEL_TOKEN\` trong \`deeptutor/.env\`. \`cloudflared\` chạy với \`--url http://deeptutor:3782\`, nên không cần khai báo Public Hostname trên dashboard.
+- Bật: \`docker compose --profile tunnel up -d\`. Kiểm tra: \`docker compose logs cloudflared --tail 20\` (phải thấy dòng "Registered tunnel connection").
 
-⚠️ Không bao giờ đặt `"enabled": false` trong `auth.json` khi tunnel đang chạy. Nếu làm vậy, ai biết subdomain cũng dùng được key Gemini của bạn.
+**Khuyên làm thêm: Cloudflare Access.** Vào Zero Trust → **Access → Applications → Add → Self-hosted**, domain \`tutor.neuro.io.vn\`. Tạo policy Allow, Include → Emails → email của bạn, đăng nhập bằng One-time PIN.
 
-## 3b. Hoặc: host công khai ngay trên máy này (Caddy)
-
-Dùng khi DNS của tên miền không nằm ở Cloudflare (ví dụ ở Vietnix). Cần IP công khai thật, không bị CGNAT.
-
-1. **IP tĩnh trong mạng nhà** cho máy này (ví dụ `192.168.2.7`): `nmcli con mod "<tên Wi-Fi>" ipv4.method manual ipv4.addresses 192.168.2.7/24 ipv4.gateway 192.168.2.1`, hoặc đặt DHCP reservation trên router (an toàn hơn vì router sẽ không cấp trùng địa chỉ này cho máy khác).
-2. **Router:** chuyển tiếp (port forward) **TCP 80 và 443** tới `192.168.2.7`.
-3. **DNS ở nhà cung cấp tên miền:** thêm bản ghi `A` tên `tutor` trỏ tới IP công khai của nhà (xem bằng `curl -4 ifconfig.me`). IP do nhà mạng cấp có thể đổi; khi trang không vào được, so lại IP và sửa bản ghi này.
-4. **`deeptutor/.env`:** điền `DEEPTUTOR_DOMAIN`, `BASIC_AUTH_USER`, `BASIC_AUTH_HASH` (đặt trong **nháy đơn**). Tạo hash bằng:
-   ```bash
-   docker run --rm -it caddy:2.11.9 caddy hash-password
-   ```
-5. Chạy `docker compose --profile public up -d`. Caddy tự xin chứng chỉ HTTPS từ Let's Encrypt. Xem log bằng `docker compose logs caddy --tail 30`.
-
-**Tự khởi động:** Docker đã được bật cùng hệ thống, và mọi service dùng `restart: unless-stopped`, nên DeepTutor và Caddy tự chạy lại khi máy khởi động. Riêng lệnh `docker compose down` sẽ tắt hẳn các container; muốn chúng tự chạy lại thì chạy lại lệnh `up` ở bước 5.
-
-Khi vào trang, trình duyệt hỏi mật khẩu của Caddy trước, rồi mới tới trang đăng nhập DeepTutor.
+⚠️ Không bao giờ đặt \`"enabled": false\` trong \`auth.json\` khi tunnel đang chạy.
 
 ## 4. Cuối mỗi bài: ghi chú + tiến độ
 

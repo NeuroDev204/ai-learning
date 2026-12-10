@@ -4,7 +4,6 @@
 # (entrypoint ghi đè DEEPTUTOR_AUTH_ENABLED từ file đó). Xem README.
 # Chạy tại máy:          docker compose up -d
 # Kèm Cloudflare Tunnel: docker compose --profile tunnel up -d   (cần TUNNEL_TOKEN trong ./.env)
-# Host công khai từ máy này: docker compose --profile public up -d  (Caddy, cần biến trong ./.env)
 services:
   deeptutor:
     image: ghcr.io/hkuds/deeptutor:1.7.5
@@ -23,24 +22,3 @@ services:
       - deeptutor
     restart: unless-stopped
     profiles: ["tunnel"]
-
-  # Host công khai từ máy này: router chuyển tiếp TCP 80/443 tới máy, Caddy lo HTTPS + mật khẩu.
-  caddy:
-    image: caddy:2.11.9
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      DEEPTUTOR_DOMAIN: ${DEEPTUTOR_DOMAIN:-}
-      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
-      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:-}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-    depends_on:
-      - deeptutor
-    restart: unless-stopped
-    profiles: ["public"]
-
-volumes:
-  caddy_data:
