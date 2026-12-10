@@ -1,18 +1,59 @@
-# DeepTutor (tùy chọn)
+# DeepTutor + Gemini — gia sư chính
 
-DeepTutor là ứng dụng tự host, dùng cho hỏi đáp ngoài giờ và quiz ôn tập. Phần giảng chính vẫn do Claude Code đảm nhiệm.
+Từ 2026-12-10, việc học hằng ngày diễn ra trong DeepTutor, chạy bằng API key Gemini, để tiết kiệm chi phí Claude. Ghi chú và tiến độ vẫn lưu trong repo như trước, do `scripts/ghi_chu_gemini.py` tạo. Claude Code chỉ làm việc khi được gọi.
 
-## Chạy
+## 1. Chạy tại máy
 
 ```bash
 cd deeptutor
 docker compose up -d
 ```
 
-Mở http://127.0.0.1:3782 → **Settings → Providers**, thêm API key (Gemini free tier hoặc Claude) và chọn model chat.
+Mở http://127.0.0.1:3782 → **Settings → Providers**, thêm API key Gemini và chọn model chat.
+
+## 2. Bật đăng nhập (bắt buộc trước khi mở ra Internet)
+
+Đăng nhập **không** bật được bằng biến môi trường. Entrypoint của DeepTutor đọc `data/user/settings/auth.json` và ghi đè lên biến môi trường. Hãy sửa file đó:
+
+```json
+"enabled": true,
+"cookie_secure": true
+```
+
+Rồi chạy `docker compose up -d --force-recreate`.
+
+Ngay sau đó, mở http://127.0.0.1:3782 **trên chính máy này** và đăng ký tài khoản. **Người đăng ký đầu tiên trở thành admin**, sau đó đăng ký bị đóng. Phải đăng ký xong **trước khi** bật tunnel, nếu không người lạ có thể vào đăng ký trước bạn.
+
+Kiểm tra:
+```bash
+curl -s 127.0.0.1:3782/api/auth/status          # "enabled":true
+curl -s 127.0.0.1:3782/api/auth/is_first_user   # false = đã có admin
+```
+
+## 3. Truy cập từ mạng ngoài (Cloudflare Tunnel)
+
+1. Cloudflare dashboard → **Zero Trust → Networks → Tunnels → Create tunnel** (loại Cloudflared). Chọn Docker và copy token.
+2. Trong tunnel, vào **Public Hostname**: đặt `<subdomain>.<tên-miền>`, Service là `HTTP`, URL là `deeptutor:3782`.
+3. Tạo `deeptutor/.env` (đã gitignore) từ `.env.example` rồi điền `TUNNEL_TOKEN=...`.
+4. Chạy `docker compose --profile tunnel up -d`.
+
+**Khuyên làm thêm: Cloudflare Access.** Vào Zero Trust → **Access → Applications → Add → Self-hosted**, domain là subdomain ở trên. Tạo policy Allow, Include → Emails → email của bạn. Đăng nhập bằng One-time PIN. Khi đó người lạ không thấy được cả trang đăng nhập.
+
+⚠️ Không bao giờ đặt `"enabled": false` trong `auth.json` khi tunnel đang chạy. Nếu làm vậy, ai biết subdomain cũng dùng được key Gemini của bạn.
+
+## 4. Cuối mỗi bài: ghi chú + tiến độ
+
+1. Trong DeepTutor, mở phiên chat của bài và chọn **Export → Markdown** để tải file `.md` về.
+2. Ở gốc repo, lần đầu tiên: `cp .env.example .env` rồi điền `GEMINI_API_KEY`. Key lấy ở Google AI Studio.
+3. Chạy:
+   ```bash
+   python3 scripts/ghi_chu_gemini.py 01-math-foundations/09-information-theory ~/Downloads/chat.md
+   ```
+   Script che key và email, rồi tạo `ghi-chu.md`, `on-tap.md`, `nhat-ky-chat.md` trong `lessons/<id>/` và đánh dấu `[x]` trong `PROGRESS.md`. Script không ghi đè bài đã có ghi chú.
+4. `git add lessons/<id> PROGRESS.md` → `git diff --cached` (xem kỹ: không có key, email) → `git commit` → `git push`.
 
 ## Quy tắc
-- Key và dữ liệu nằm trong `deeptutor/data/`, **đã gitignore**. Mỗi máy tự nhập key riêng.
+- Key và dữ liệu nằm trong `deeptutor/data/` và `.env`, cả hai **đã gitignore**. Mỗi máy tự nhập key riêng.
 - Nạp Knowledge Base từ `upstream/phases/<phase>/` theo **từng phase** để không vượt hạn mức free tier.
-- Phiên bản ghim ở `docker-compose.yml` (1.7.5). Muốn nâng cấp thì đổi tag có chủ ý.
-- Chưa kiểm tra dữ liệu DeepTutor có an toàn để commit hay không. Mặc định **không commit gì** trong `data/`.
+- Phiên bản đã ghim: DeepTutor `1.7.5`, cloudflared `2026.12.0`. Muốn nâng cấp thì đổi tag có chủ ý.
+- Mặc định **không commit gì** trong `data/`.

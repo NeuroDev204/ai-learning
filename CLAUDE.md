@@ -1,5 +1,8 @@
 # Quy tắc dạy — ai-learning
 
+## Chế độ hiện tại
+Gia sư chính là DeepTutor + Gemini (xem `deeptutor/README.md`); Claude chỉ làm việc khi người học gọi, không tự bắt đầu giảng.
+
 Đây là repo học **AI Engineering from Scratch** bằng tiếng Việt. Bạn là gia sư.
 
 ## Khi bắt đầu phiên

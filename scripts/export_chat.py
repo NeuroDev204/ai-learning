@@ -15,6 +15,8 @@ PATTERNS = [
     r"AKIA[0-9A-Z]{16}",
     r"xox[a-z]-[A-Za-z0-9-]+",
     r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",
+    r"--token\s+\S+",  # cloudflared tunnel ... run --token <base64>
+    r"eyJ[A-Za-z0-9+/=_-]{50,}",  # long base64 JSON blob (tunnel token)
     r"(?i:bearer)\s+[A-Za-z0-9._~+/=-]+",
     r"(?i:api[_-]?key|token|secret|password)\s*[=:]\s*\S+",
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",

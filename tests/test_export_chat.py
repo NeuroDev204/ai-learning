@@ -16,6 +16,13 @@ class ExportTests(unittest.TestCase):
             self.assertNotIn(s, out)
             self.assertIn("[REDACTED]", out)
 
+    def test_redacts_cloudflare_tunnel_token(self):
+        tok = "eyJhIjoi" + "Q" * 120
+        for text in [f"cloudflared tunnel --no-autoupdate run --token {tok}", f"token la {tok} nhe"]:
+            out = ec.redact(text)
+            self.assertNotIn(tok, out)
+            self.assertNotIn("Q" * 40, out)
+
     def test_redacts_email(self):
         self.assertNotIn("a.b@x.vn", ec.redact("mail a.b@x.vn ok"))
 

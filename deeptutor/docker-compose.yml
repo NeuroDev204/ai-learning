@@ -1,5 +1,9 @@
 # DeepTutor, phiên bản ghim để mọi máy giống nhau.
 # Dữ liệu và key nằm trong ./data (đã gitignore), không commit.
+# Đăng nhập bật trong ./data/user/settings/auth.json ("enabled": true), KHÔNG qua biến môi trường
+# (entrypoint ghi đè DEEPTUTOR_AUTH_ENABLED từ file đó). Xem README.
+# Chạy tại máy:          docker compose up -d
+# Kèm Cloudflare Tunnel: docker compose --profile tunnel up -d   (cần TUNNEL_TOKEN trong ./.env)
 services:
   deeptutor:
     image: ghcr.io/hkuds/deeptutor:1.7.5
@@ -8,3 +12,13 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - deeptutor
+    restart: unless-stopped
+    profiles: ["tunnel"]
