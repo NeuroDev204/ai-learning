@@ -41,21 +41,20 @@ curl -s 127.0.0.1:3782/api/auth/is_first_user   # false = đã có admin
 
 ⚠️ Không bao giờ đặt `"enabled": false` trong `auth.json` khi tunnel đang chạy. Nếu làm vậy, ai biết subdomain cũng dùng được key Gemini của bạn.
 
-## 3b. Hoặc: host công khai ngay trên máy này (Caddy + DuckDNS)
+## 3b. Hoặc: host công khai ngay trên máy này (Caddy)
 
 Dùng khi DNS của tên miền không nằm ở Cloudflare (ví dụ ở Vietnix). Cần IP công khai thật, không bị CGNAT.
 
 1. **IP tĩnh trong mạng nhà** cho máy này (ví dụ `192.168.2.7`): `nmcli con mod "<tên Wi-Fi>" ipv4.method manual ipv4.addresses 192.168.2.7/24 ipv4.gateway 192.168.2.1`, hoặc đặt DHCP reservation trên router (an toàn hơn vì router sẽ không cấp trùng địa chỉ này cho máy khác).
 2. **Router:** chuyển tiếp (port forward) **TCP 80 và 443** tới `192.168.2.7`.
-3. **DuckDNS:** đăng nhập https://www.duckdns.org, tạo một tên (ví dụ `<tên>.duckdns.org`) và copy token.
-4. **DNS ở nhà cung cấp tên miền:** thêm bản ghi `CNAME` tên `tutor` trỏ tới `<tên>.duckdns.org`. Bạn chỉ cần tạo bản ghi này một lần; khi IP nhà đổi, DuckDNS tự cập nhật.
-5. **`deeptutor/.env`:** điền `DEEPTUTOR_DOMAIN`, `BASIC_AUTH_USER`, `BASIC_AUTH_HASH` (đặt trong **nháy đơn**), `DUCKDNS_SUBDOMAIN`, `DUCKDNS_TOKEN`. Tạo hash bằng:
+3. **DNS ở nhà cung cấp tên miền:** thêm bản ghi `A` tên `tutor` trỏ tới IP công khai của nhà (xem bằng `curl -4 ifconfig.me`). IP do nhà mạng cấp có thể đổi; khi trang không vào được, so lại IP và sửa bản ghi này.
+4. **`deeptutor/.env`:** điền `DEEPTUTOR_DOMAIN`, `BASIC_AUTH_USER`, `BASIC_AUTH_HASH` (đặt trong **nháy đơn**). Tạo hash bằng:
    ```bash
    docker run --rm -it caddy:2.11.9 caddy hash-password
    ```
-6. Chạy `docker compose --profile public up -d`. Caddy tự xin chứng chỉ HTTPS từ Let's Encrypt. Xem log bằng `docker compose logs caddy --tail 30`.
+5. Chạy `docker compose --profile public up -d`. Caddy tự xin chứng chỉ HTTPS từ Let's Encrypt. Xem log bằng `docker compose logs caddy --tail 30`.
 
-**Tự khởi động:** Docker đã được bật cùng hệ thống, và mọi service dùng `restart: unless-stopped`, nên DeepTutor, Caddy và DuckDNS tự chạy lại khi máy khởi động. Riêng lệnh `docker compose down` sẽ tắt hẳn các container; muốn chúng tự chạy lại thì chạy lại lệnh `up` ở bước 6.
+**Tự khởi động:** Docker đã được bật cùng hệ thống, và mọi service dùng `restart: unless-stopped`, nên DeepTutor và Caddy tự chạy lại khi máy khởi động. Riêng lệnh `docker compose down` sẽ tắt hẳn các container; muốn chúng tự chạy lại thì chạy lại lệnh `up` ở bước 5.
 
 Khi vào trang, trình duyệt hỏi mật khẩu của Caddy trước, rồi mới tới trang đăng nhập DeepTutor.
 
