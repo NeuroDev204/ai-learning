@@ -23,6 +23,10 @@ class ExportTests(unittest.TestCase):
             self.assertNotIn(tok, out)
             self.assertNotIn("Q" * 40, out)
 
+    def test_redacts_cloudflare_api_token(self):
+        tok = "cfat_" + "x9" * 22
+        self.assertNotIn(tok, ec.redact(f"token day {tok} ban lam di"))
+
     def test_redacts_email(self):
         self.assertNotIn("a.b@x.vn", ec.redact("mail a.b@x.vn ok"))
 
