@@ -19,7 +19,7 @@ from scaffold import scaffold  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "upstream"
 PROGRESS = ROOT / "PROGRESS.md"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"  # gemini-2.5-flash: 404 cho tài khoản mới (12/2026)
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 FILES = ("ghi-chu.md", "on-tap.md", "nhat-ky-chat.md")
 

@@ -96,7 +96,7 @@ class GhiChuTests(unittest.TestCase):
         env = self.root / ".env"
         env.write_text("# c\nGEMINI_API_KEY=abc\n", encoding="utf-8")
         with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(g.load_key(env), ("abc", "gemini-2.5-flash"))
+            self.assertEqual(g.load_key(env), ("abc", "gemini-3.5-flash"))
 
     def test_prompt_has_structure(self):
         p = g.build_prompt(LID, "chat", "2026-12-10")

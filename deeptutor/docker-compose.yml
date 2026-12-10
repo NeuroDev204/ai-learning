@@ -11,6 +11,10 @@ services:
       - "127.0.0.1:3782:3782"
     volumes:
       - ./data:/app/data
+      # Repo học (chỉ đọc) để nạp Knowledge Base: bài gốc, ghi chú, tiến độ.
+      - ../upstream:/app/curriculum/upstream:ro
+      - ../lessons:/app/curriculum/lessons:ro
+      - ../PROGRESS.md:/app/curriculum/PROGRESS.md:ro
     restart: unless-stopped
 
   cloudflared:

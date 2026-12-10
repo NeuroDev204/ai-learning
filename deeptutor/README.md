@@ -11,6 +11,13 @@ docker compose up -d
 
 Mở http://127.0.0.1:3782 → **Settings → Providers**, thêm API key Gemini và chọn model chat.
 
+## 1b. Model và Knowledge Base (đã cài)
+
+- Chat dùng \`gemini-3.5-flash\`; \`gemini-2.5-flash\` trả lỗi 404 với tài khoản mới. Embedding dùng \`gemini-embedding-2\`. Kiểm tra bằng: \`docker compose exec deeptutor python -m deeptutor_cli doctor --online\`.
+- Repo được mount **chỉ đọc** vào \`/app/curriculum\`, gồm \`upstream\`, \`lessons\` và \`PROGRESS.md\`.
+- Knowledge Base \`ai-learning\` (mặc định) gồm bài gốc phase 01, \`bai-giang\`/\`ghi-chu\`/\`on-tap\` của các bài đã học, và \`PROGRESS.md\`. Sang phase mới hoặc học thêm bài, nạp thêm bằng \`python -m deeptutor_cli kb add ai-learning ...\` (chạy trong container).
+- Bắt đầu chat: chọn KB \`ai-learning\`, rồi gõ "Đọc PROGRESS.md và ghi chú bài trước, dạy tiếp bài hiện tại bằng tiếng Việt".
+
 ## 2. Bật đăng nhập (bắt buộc trước khi mở ra Internet)
 
 Đăng nhập **không** bật được bằng biến môi trường. Entrypoint của DeepTutor đọc `data/user/settings/auth.json` và ghi đè lên biến môi trường. Hãy sửa file đó:
