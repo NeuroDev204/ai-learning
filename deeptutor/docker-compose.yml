@@ -16,7 +16,7 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
-    command: tunnel --no-autoupdate run
+    command: tunnel --no-autoupdate --url http://deeptutor:3782 run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     depends_on:
