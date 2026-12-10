@@ -66,3 +66,11 @@ curl -s 127.0.0.1:3782/api/auth/is_first_user   # false = đã có admin
 - Nạp Knowledge Base từ `upstream/phases/<phase>/` theo **từng phase** để không vượt hạn mức free tier.
 - Phiên bản đã ghim: DeepTutor `1.7.5`, cloudflared `2026.12.0`. Muốn nâng cấp thì đổi tag có chủ ý.
 - Mặc định **không commit gì** trong `data/`.
+
+## 5. Tự động: dạy đúng bài và "xong bài"
+
+- `scripts/deeptutor_sync.py` chạy mỗi phút qua systemd user timer `ai-learning-sync.timer` (`~/.config/systemd/user/`, linger bật nên chạy cả khi chưa đăng nhập).
+- Nó ghi Learning journal (`data/learning_journal/journal.json`): bài hiện tại + quy tắc dạy. DeepTutor chèn journal vào mọi cuộc chat, nên mở "New conversation" là gia sư biết dạy bài nào.
+- Người học gõ đúng `xong bài` trong một cuộc chat: script xuất cuộc chat đó, gọi `ghi_chu_gemini.py` (ghi-chu, on-tap, nhat-ky-chat, đánh dấu xong), tạo thư mục bài tiếp, commit + push `lessons/` và `PROGRESS.md` (từ chối nếu diff có key/email), nạp bài gốc mới + ghi chú vào KB, cập nhật journal.
+- Trạng thái ở `data/sync_state.json`; lỗi push/KB được thử lại ở lần chạy sau mà không ghi chú lại.
+- Xem log: `journalctl --user -u ai-learning-sync -n 20`. Tắt: `systemctl --user disable --now ai-learning-sync.timer`.
