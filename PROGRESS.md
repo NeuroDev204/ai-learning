@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/11-singular-value-decomposition
+Bài hiện tại: 01-math-foundations/12-tensor-operations
 
 
 ## 00-setup-and-tooling
@@ -29,7 +29,7 @@ Bài hiện tại: 01-math-foundations/11-singular-value-decomposition
 - [x] 01-math-foundations/08-optimization
 - [x] 01-math-foundations/09-information-theory
 - [x] 01-math-foundations/10-dimensionality-reduction
-- [ ] 01-math-foundations/11-singular-value-decomposition
+- [x] 01-math-foundations/11-singular-value-decomposition
 - [ ] 01-math-foundations/12-tensor-operations
 - [ ] 01-math-foundations/13-numerical-stability
 - [ ] 01-math-foundations/14-norms-and-distances
