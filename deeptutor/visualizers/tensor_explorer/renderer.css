@@ -9,7 +9,7 @@ h1 { font-size: 17px; font-weight: 650; margin: 0; }
 .muted { color: var(--faint); }
 .player-host:empty { display: none; }
 .blocks { display: flex; flex-wrap: wrap; gap: 14px 24px; max-width: 100%; }
-.block { flex: none; }
+.block { flex: none; max-width: 100%; overflow-x: auto; } /* lát quá rộng (8 cột số dài) tự cuộn ngang thay vì bị cắt */
 .block-label { font: 11px var(--mono); color: var(--faint); margin-bottom: 4px; }
 .grid { display: grid; gap: 4px; }
 .cell { min-width: var(--cell); width: auto; padding: 0 4px; height: var(--cell); border: 0; border-radius: 6px; background: var(--soft); color: #334155; font: 500 14px var(--mono); cursor: pointer; position: relative; }

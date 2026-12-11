@@ -61,3 +61,8 @@ test("axisClasses", () => {
   assert.deepEqual(T.axisClasses(4), ["c-batch", "c-head", "c-seq", "c-d"]);
   assert.deepEqual(T.axisClasses(1), ["c-d"]);
 });
+test("animSteps caps 4096 elements at 64 steps (autoplay ≈ 10 s)", () => {
+  const g = T.animSteps([...Array(4096).keys()], 8);
+  assert.ok(g.length <= 64, `got ${g.length}`);
+  assert.equal(g.flat().length, 4096);
+});

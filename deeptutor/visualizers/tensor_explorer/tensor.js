@@ -58,9 +58,10 @@
     return Array.from({ length: product(shape) }, (_, f) => offset(unravel(f, shape), st));
   }
 
-  // Nhóm phần tử bay cùng một bước: ít (≤ 24) thì từng phần tử, nhiều thì từng hàng (chiều cuối).
+  // Nhóm phần tử bay cùng một bước: ít (≤ 24) thì từng phần tử, nhiều thì từng hàng (chiều cuối);
+  // tối đa 64 bước để tự chạy ≈ 10 s kể cả tensor 8×8×8×8.
   function animSteps(order, lastDim) {
-    const size = order.length <= 24 ? 1 : lastDim;
+    const size = order.length <= 24 ? 1 : Math.max(lastDim, Math.ceil(order.length / 64));
     const out = [];
     for (let i = 0; i < order.length; i += size) out.push(order.slice(i, i + size));
     return out;
