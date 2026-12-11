@@ -1,11 +1,13 @@
 // Renderer slider_plot: y = f(x; tham số) bằng SVG, mỗi tham số một thanh trượt.
+// Tuỳ chọn "descent": quả bóng gradient descent lăn từng bước (StepPlayer).
 // Biểu thức đi qua ExprLogic.compile (không eval). Chữ từ payload gán bằng textContent.
 (function () {
   const E = window.ExprLogic;
   const root = document.getElementById("root");
   const SVGNS = "http://www.w3.org/2000/svg";
-  const W = 600, H = 340, M = { l: 48, r: 14, t: 12, b: 30 }, SAMPLES = 400;
-  let st = null; // {p, f, g, vals, yr}
+  const M = { l: 40, r: 30, t: 14, b: 28 }, SAMPLES = 400;
+  let st = null; // {p, f, g, vals, yr, path, dstep, scale}
+  let player = null;
 
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -24,6 +26,7 @@
   const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
   function showError(msg) {
+    if (player) { player.destroy(); player = null; }
     root.replaceChildren(el("div", "error", "Không vẽ được hình: " + msg));
     resize();
   }
@@ -57,6 +60,15 @@
     return [lo - pad, hi + pad];
   }
 
+  function checkDescent(d, names) {
+    if (d === undefined) return null;
+    if (!d || typeof d !== "object") return "\"descent\" phải là {x0, lr, steps}.";
+    if (!isNum(d.x0) || d.x0 < st.p.x_range[0] || d.x0 > st.p.x_range[1]) return "\"descent.x0\" phải là số nằm trong x_range.";
+    if (!(isNum(d.lr) || (typeof d.lr === "string" && names.has(d.lr)))) return "\"descent.lr\" phải là số hoặc tên một tham số có thanh trượt.";
+    if (!Number.isInteger(d.steps) || d.steps < 1 || d.steps > 100) return "\"descent.steps\" phải là số nguyên từ 1 đến 100.";
+    return null;
+  }
+
   function load(payload) {
     let p = payload;
     if (typeof p === "string") {
@@ -81,16 +93,33 @@
     }
     const vals = {};
     for (const q of p.params) vals[q.name] = Math.min(q.max, Math.max(q.min, q.value));
-    st = { p, f, g, vals, yr: null };
+    if (player) { player.destroy(); player = null; }
+    st = { p, f, g, vals, yr: null, path: null, dstep: 0, scale: null };
+    const derr = checkDescent(p.descent, names);
+    if (derr) return showError(derr);
     st.yr = p.y_range ? p.y_range.slice() : autoY();
     if (!st.yr) return showError("Hàm không có giá trị nào xác định trong khoảng x đã cho.");
+    computePath();
     render();
+    if (player) player.play();
+  }
+
+  function computePath() {
+    const d = st.p.descent;
+    if (!d) return;
+    const lr = typeof d.lr === "string" ? st.vals[d.lr] : d.lr;
+    st.path = window.DescentLogic.descentPath((x) => st.f({ ...st.vals, x }), d.x0, lr, d.steps, st.p.x_range);
+  }
+
+  // Vẽ theo bề rộng thật của khung để chữ trên trục giữ đúng cỡ (không co theo viewBox).
+  function dims() {
+    const W = Math.max(260, Math.floor(root.clientWidth || 600));
+    return { W, H: Math.round(Math.min(360, Math.max(200, W * 0.56))) };
   }
 
   function pathFor(fn) {
-    const [x0, x1] = st.p.x_range, [y0, y1] = st.yr;
-    const sx = (x) => M.l + ((x - x0) / (x1 - x0)) * (W - M.l - M.r);
-    const sy = (y) => H - M.b - ((y - y0) / (y1 - y0)) * (H - M.t - M.b);
+    const { sx, sy, y0, y1 } = st.scale;
+    const [x0, x1] = st.p.x_range;
     // Nhấc bút ở NaN và ở cực (xem curve.js); điểm quá xa khung bị kẹp để SVG không nhận số khổng lồ.
     const clampY = (y) => Math.min(y1 + 10 * (y1 - y0), Math.max(y0 - 10 * (y1 - y0), y));
     return window.CurveLogic.curveSegments((x) => fn({ ...st.vals, x }), x0, x1, SAMPLES, st.yr)
@@ -98,83 +127,136 @@
       .join("");
   }
 
+  // Nhãn ngay trên đường: chọn điểm gần 85% bề ngang mà còn nằm trong khung.
+  function curveLabel(fn, text, cls, below) {
+    const [x0, x1] = st.p.x_range, [y0, y1] = st.yr;
+    for (const t of [0.85, 0.75, 0.92, 0.6, 0.4, 0.2]) {
+      const x = x0 + t * (x1 - x0), y = fn({ ...st.vals, x });
+      if (isNum(y) && y > y0 && y < y1) {
+        const lab = svg("text", { x: st.scale.sx(x), y: st.scale.sy(y) + (below ? 18 : -8), class: "clabel " + cls, "text-anchor": "middle" });
+        lab.textContent = text;
+        return lab;
+      }
+    }
+    return null;
+  }
+
   function plot() {
+    const { W, H } = dims();
     const [x0, x1] = st.p.x_range, [y0, y1] = st.yr;
     const sx = (x) => M.l + ((x - x0) / (x1 - x0)) * (W - M.l - M.r);
     const sy = (y) => H - M.b - ((y - y0) / (y1 - y0)) * (H - M.t - M.b);
-    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Đồ thị y = ${st.p.expr}` });
+    st.scale = { sx, sy, y0, y1 };
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Đồ thị y = ${st.p.expr}` });
     const clip = svg("clipPath", { id: "area" });
     clip.append(svg("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b }));
     s.append(clip);
     for (const t of niceTicks(x0, x1)) {
-      s.append(svg("line", { x1: sx(t), x2: sx(t), y1: M.t, y2: H - M.b, class: "grid" }));
-      const lab = svg("text", { x: sx(t), y: H - M.b + 16, class: "tick", "text-anchor": "middle" });
+      const lab = svg("text", { x: sx(t), y: H - M.b + 18, class: "tick", "text-anchor": "middle" });
       lab.textContent = num(t); s.append(lab);
     }
     for (const t of niceTicks(y0, y1)) {
       s.append(svg("line", { x1: M.l, x2: W - M.r, y1: sy(t), y2: sy(t), class: "grid" }));
-      const lab = svg("text", { x: M.l - 6, y: sy(t) + 4, class: "tick", "text-anchor": "end" });
+      const lab = svg("text", { x: M.l - 8, y: sy(t) + 4, class: "tick", "text-anchor": "end" });
       lab.textContent = num(t); s.append(lab);
     }
     if (x0 < 0 && x1 > 0) s.append(svg("line", { x1: sx(0), x2: sx(0), y1: M.t, y2: H - M.b, class: "axis" }));
     if (y0 < 0 && y1 > 0) s.append(svg("line", { x1: M.l, x2: W - M.r, y1: sy(0), y2: sy(0), class: "axis" }));
     if (st.g) s.append(svg("path", { d: pathFor(st.g), class: "curve cmp", "clip-path": "url(#area)" }));
     s.append(svg("path", { d: pathFor(st.f), class: "curve main", "clip-path": "url(#area)" }));
+    const lm = curveLabel(st.f, "y", "main", false);
+    if (lm) s.append(lm);
+    if (st.g) { const lc = curveLabel(st.g, st.p.compare_label || "y₂", "cmp", true); if (lc) s.append(lc); }
+    if (st.path) {
+      const layer = svg("g", { class: "descent", "clip-path": "url(#area)" });
+      layer.append(svg("g", { class: "trail" }));
+      const ball = svg("circle", { r: 7, class: "ball" });
+      layer.append(ball);
+      s.append(layer);
+    }
     return s;
   }
 
-  function subst(expr) {
-    return Object.entries(st.vals).map(([k, v]) => `${k} = ${num(v)}`).join(", ");
+  // Bóng ở điểm thứ k; vệt = các điểm trước nối bằng đường nhảy mảnh.
+  function drawDescent(animate) {
+    const s = root.querySelector(".plot svg");
+    if (!st.path || !s) return;
+    const { sx, sy } = st.scale, pts = st.path.points, k = Math.min(st.dstep, pts.length - 1);
+    const trail = s.querySelector(".trail");
+    trail.replaceChildren();
+    if (k > 0) trail.append(svg("polyline", { points: pts.slice(0, k + 1).map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "), class: "hop" }));
+    for (let i = 0; i < k; i++) trail.append(svg("circle", { cx: sx(pts[i][0]), cy: sy(pts[i][1]), r: 4, class: "dot" }));
+    const ball = s.querySelector(".ball");
+    ball.style.transition = animate ? "transform .4s ease" : "none";
+    ball.style.transform = `translate(${sx(pts[k][0])}px, ${sy(pts[k][1])}px)`;
+    const read = root.querySelector(".readout");
+    if (read) {
+      const end = st.dstep >= st.path.points.length - 1 + (st.path.stopped ? 1 : 0);
+      read.textContent = st.path.stopped && end
+        ? `lr quá lớn: bóng văng ra ngoài khung sau ${pts.length - 1} bước`
+        : `bước ${k} · x = ${num(pts[k][0])} · f(x) = ${num(pts[k][1])}`;
+      read.classList.toggle("warn", !!(st.path.stopped && end));
+    }
+  }
+
+  // Có "stopped" thì thêm một bước cuối để báo bóng văng ra ngoài.
+  const descentCount = () => st.path.points.length - 1 + (st.path.stopped ? 1 : 0);
+
+  function link(text, onClick) {
+    const b = el("button", "link", text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function redraw() {
+    root.querySelector(".plot").replaceChildren(plot());
+    drawDescent(false);
   }
 
   function render() {
     const p = st.p, parts = [];
     if (p.title) parts.push(el("h1", "", p.title));
-    parts.push(el("p", "caption", p.caption || ""));
+    if (p.caption) parts.push(el("p", "caption", p.caption));
+    parts.push(el("div", "expr num", "y = " + p.expr + (st.g ? `   ·   ${p.compare_label || "y₂"} = ${p.compare_expr}` : "")));
     const fig = el("div", "plot");
-    fig.append(plot());
     parts.push(fig);
-    const legend = el("div", "legend");
-    legend.append(el("span", "sw main-sw"), el("span", "", "y = " + p.expr));
-    if (st.g) legend.append(el("span", "sw cmp-sw"), el("span", "", (p.compare_label ? p.compare_label + ": " : "") + p.compare_expr));
-    parts.push(legend);
+    let host = null;
+    if (st.path) {
+      host = el("div", "player-host");
+      parts.push(host, el("div", "readout num"));
+    }
     const sliders = el("div", "sliders");
     p.params.forEach((q, k) => {
-      const row = el("div", "slider");
       const id = "p" + k;
-      const label = el("label", "", "");
+      const label = el("label", "pname", q.label || q.name);
       label.htmlFor = id;
-      const name = el("span", "pname", (q.label || q.name) + " ");
-      const val = el("output", "pval", num(st.vals[q.name]));
-      label.append(name, val);
+      const val = el("output", "pval num", num(st.vals[q.name]));
       const input = el("input");
       Object.assign(input, { type: "range", id, min: q.min, max: q.max, step: q.step || (q.max - q.min) / 100, value: st.vals[q.name] });
+      input.title = `${num(q.min)} … ${num(q.max)}`;
       input.addEventListener("input", () => {
         st.vals[q.name] = Number(input.value);
         val.textContent = num(st.vals[q.name]);
-        fig.replaceChildren(plot());
-        now.textContent = "Đang xem: " + subst();
+        if (st.path) { computePath(); player.set(descentCount()); }
+        redraw();
       });
-      row.append(label, input, el("span", "range", `${num(q.min)} … ${num(q.max)}`));
-      sliders.append(row);
+      // Thả thanh trượt: bóng tự lăn lại từ đầu.
+      input.addEventListener("change", () => { if (player) player.play(); });
+      sliders.append(label, input, val);
     });
     parts.push(sliders);
-    const now = el("div", "now", "Đang xem: " + subst());
-    parts.push(now);
-    const actions = el("div", "actions");
-    if (!p.y_range) {
-      const fit = el("button", "btn ghost", "Tự căn lại trục y");
-      fit.type = "button";
-      fit.addEventListener("click", () => { const yr = autoY(); if (yr) { st.yr = yr; fig.replaceChildren(plot()); } });
-      actions.append(fit);
-    }
-    const ask = el("button", "btn ghost", "Hỏi gia sư về hình này");
-    ask.type = "button";
-    ask.addEventListener("click", () => post({ type: "deeptutor:visualization:prompt",
-      text: `Với y = ${p.expr} và ${subst()}, vì sao đồ thị có hình dạng như vậy? Mỗi tham số đang làm gì?` }));
-    actions.append(ask);
-    parts.push(actions);
+    const links = el("div", "links");
+    if (!p.y_range) links.append(link("tự căn lại trục y", () => { const yr = autoY(); if (yr) { st.yr = yr; redraw(); } }));
+    links.append(link("hỏi gia sư", () => post({ type: "deeptutor:visualization:prompt",
+      text: `Với y = ${p.expr} và ${Object.entries(st.vals).map(([k, v]) => `${k} = ${num(v)}`).join(", ")}, vì sao đồ thị có hình dạng như vậy? Mỗi tham số đang làm gì?` })));
+    parts.push(links);
     root.replaceChildren(...parts);
+    fig.append(plot());
+    if (host) {
+      if (player) player.destroy();
+      player = window.StepPlayer.mount(host, { count: descentCount(), onStep: (k, o) => { st.dstep = k; drawDescent(o.animate); } });
+    }
     resize();
   }
 
@@ -184,5 +266,10 @@
     const p = d && d.payload;
     if (d && d.type === "deeptutor:visualization:render") load(p && typeof p === "object" && "format" in p && "data" in p ? p.data : p);
   });
-  window.addEventListener("resize", () => st && resize());
+  let lastW = 0;
+  window.addEventListener("resize", () => {
+    if (!st) return;
+    if (root.clientWidth !== lastW && root.querySelector(".plot svg")) { lastW = root.clientWidth; redraw(); }
+    resize();
+  });
 })();

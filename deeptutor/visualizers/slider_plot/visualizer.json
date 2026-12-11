@@ -4,44 +4,139 @@
   "display_name": "Slider plot",
   "description": "Plot y = f(x) with 1-4 parameter sliders the learner drags to see how the curve changes (e.g. sigmoid steepness, learning rate, polynomial coefficients, derivative next to the function). Use when a math/ML function has parameters worth exploring interactively.",
   "author": "ai-learning",
-  "subjects": ["mathematics", "machine learning"],
-  "intents": ["explore", "explain", "compare"],
+  "subjects": [
+    "mathematics",
+    "machine learning"
+  ],
+  "intents": [
+    "explore",
+    "explain",
+    "compare"
+  ],
   "render_target": "iframe",
   "renderer_entry": "index.html",
   "payload_format": "application/json",
   "payload_kind": "json",
   "payload_schema": {
     "type": "object",
-    "required": ["expr", "params", "x_range", "caption"],
+    "required": [
+      "expr",
+      "params",
+      "x_range",
+      "caption"
+    ],
     "additionalProperties": false,
     "properties": {
-      "expr": {"type": "string", "minLength": 1, "maxLength": 200},
+      "expr": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "params": {
         "type": "array",
         "minItems": 1,
         "maxItems": 4,
         "items": {
           "type": "object",
-          "required": ["name", "min", "max", "value"],
+          "required": [
+            "name",
+            "min",
+            "max",
+            "value"
+          ],
           "additionalProperties": false,
           "properties": {
-            "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "maxLength": 20},
-            "label": {"type": "string", "maxLength": 60},
-            "min": {"type": "number"},
-            "max": {"type": "number"},
-            "step": {"type": "number", "exclusiveMinimum": 0},
-            "value": {"type": "number"}
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "maxLength": 20
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "value": {
+              "type": "number"
+            }
           }
         }
       },
-      "x_range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
-      "y_range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
-      "compare_expr": {"type": "string", "maxLength": 200},
-      "compare_label": {"type": "string", "maxLength": 60},
-      "title": {"type": "string", "maxLength": 120},
-      "caption": {"type": "string", "minLength": 1, "maxLength": 400}
+      "x_range": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "y_range": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "compare_expr": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "compare_label": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "caption": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      },
+      "descent": {
+        "type": "object",
+        "required": [
+          "x0",
+          "lr",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "x0": {
+            "type": "number"
+          },
+          "lr": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 20
+              }
+            ]
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
     }
   },
-  "prompt": "Trả về JSON cho một hàm y = f(x) có tham số để người học kéo thanh trượt. Bắt buộc: \"expr\" (biểu thức theo x và tên tham số; chỉ dùng + - * / ^, ngoặc, số, hằng pi e, hàm sin cos tan exp log sqrt abs tanh sigmoid relu max min; luôn viết dấu nhân: 2*x, không 2x; lũy thừa x^2, không x**2), \"params\" (1–4 tham số: name, min, max, value, tuỳ chọn step và label tiếng Việt), \"x_range\" [min, max], \"caption\" (một câu tiếng Việt: kéo tham số nào để thấy điều gì). Tuỳ chọn: \"y_range\" [min, max] (nên đặt khi hàm có thể rất lớn), \"compare_expr\" + \"compare_label\" (đường thứ hai, ví dụ đạo hàm), \"title\". Không thêm khoá khác.\nVí dụ: {\"title\": \"Sigmoid có tham số\", \"expr\": \"sigmoid(a*x+b)\", \"params\": [{\"name\": \"a\", \"label\": \"độ dốc a\", \"min\": 0.1, \"max\": 5, \"step\": 0.1, \"value\": 1}, {\"name\": \"b\", \"label\": \"dịch ngang b\", \"min\": -5, \"max\": 5, \"step\": 0.1, \"value\": 0}], \"x_range\": [-8, 8], \"y_range\": [-0.1, 1.1], \"compare_expr\": \"a*sigmoid(a*x+b)*(1-sigmoid(a*x+b))\", \"compare_label\": \"đạo hàm\", \"caption\": \"Kéo a để thấy sigmoid dốc hơn và đạo hàm nhọn hơn; kéo b để dịch đường cong sang trái/phải.\"}",
+  "prompt": "Trả về JSON cho một hàm y = f(x) có tham số để người học kéo thanh trượt. Bắt buộc: \"expr\" (biểu thức theo x và tên tham số; chỉ dùng + - * / ^, ngoặc, số, hằng pi e, hàm sin cos tan exp log sqrt abs tanh sigmoid relu max min; luôn viết dấu nhân: 2*x, không 2x; lũy thừa x^2, không x**2), \"params\" (1–4 tham số: name, min, max, value, tuỳ chọn step và label tiếng Việt), \"x_range\" [min, max], \"caption\" (một câu tiếng Việt: kéo tham số nào để thấy điều gì). Tuỳ chọn: \"y_range\" [min, max] (nên đặt khi hàm có thể rất lớn), \"compare_expr\" + \"compare_label\" (đường thứ hai, ví dụ đạo hàm), \"title\", \"descent\" {\"x0\": điểm bắt đầu trong x_range, \"lr\": số hoặc tên một tham số (nên là tham số \"lr\" có thanh trượt), \"steps\": 1–100} khi dạy gradient descent / learning rate: quả bóng lăn xuống đồ thị từng bước. Ngoài các khoá trên thì không thêm khoá khác.\nVí dụ: {\"title\": \"Sigmoid có tham số\", \"expr\": \"sigmoid(a*x+b)\", \"params\": [{\"name\": \"a\", \"label\": \"độ dốc a\", \"min\": 0.1, \"max\": 5, \"step\": 0.1, \"value\": 1}, {\"name\": \"b\", \"label\": \"dịch ngang b\", \"min\": -5, \"max\": 5, \"step\": 0.1, \"value\": 0}], \"x_range\": [-8, 8], \"y_range\": [-0.1, 1.1], \"compare_expr\": \"a*sigmoid(a*x+b)*(1-sigmoid(a*x+b))\", \"compare_label\": \"đạo hàm\", \"caption\": \"Kéo a để thấy sigmoid dốc hơn và đạo hàm nhọn hơn; kéo b để dịch đường cong sang trái/phải.\"}\nVí dụ gradient descent: {\"title\": \"Gradient descent trên x²\", \"expr\": \"x^2\", \"params\": [{\"name\": \"lr\", \"label\": \"learning rate\", \"min\": 0.01, \"max\": 1.2, \"step\": 0.01, \"value\": 0.1}], \"x_range\": [-4, 4], \"y_range\": [-0.5, 16], \"descent\": {\"x0\": 3, \"lr\": \"lr\", \"steps\": 30}, \"caption\": \"Bóng bắt đầu ở x = 3 và đi ngược đạo hàm. Kéo learning rate: nhỏ thì lăn chậm, gần 1 thì nhảy qua lại, lớn hơn 1 thì văng ra ngoài.\"}",
   "priority": 50
 }

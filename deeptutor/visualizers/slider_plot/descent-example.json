@@ -1,0 +1,28 @@
+{
+  "title": "Gradient descent trên x²",
+  "expr": "x^2",
+  "params": [
+    {
+      "name": "lr",
+      "label": "learning rate",
+      "min": 0.01,
+      "max": 1.2,
+      "step": 0.01,
+      "value": 0.1
+    }
+  ],
+  "x_range": [
+    -4,
+    4
+  ],
+  "y_range": [
+    -0.5,
+    16
+  ],
+  "descent": {
+    "x0": 3,
+    "lr": "lr",
+    "steps": 30
+  },
+  "caption": "Bóng bắt đầu ở x = 3 và đi ngược đạo hàm. Kéo learning rate: nhỏ thì lăn chậm, gần 1 thì nhảy qua lại, lớn hơn 1 thì văng ra ngoài."
+}

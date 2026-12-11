@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "deeptutor" / "visualizers"
 UPLOAD = ROOT / "deeptutor" / "data" / "visualizer_upload"  # data/ được mount vào container ở /app/data
 API = "http://localhost:8001/api/visualizers"
-SKIP = ("example.json",)
+SKIP = ("example.json", "descent-example.json")
 
 
 def read_manifest(src: Path) -> dict:
