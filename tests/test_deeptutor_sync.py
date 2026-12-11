@@ -49,7 +49,8 @@ class SyncTests(unittest.TestCase):
             self.assertFalse(s.TRIGGER.match(no), no)
 
     def test_rules_ask_for_visuals(self):
-        for name in ("visualize", "geogebra", "chartjs", "mermaid"):
+        # chat thường chỉ hiển thị khối ```mermaid; thanh trượt/chart cần người học bật chế độ Visualize
+        for name in ("```mermaid", "Visualize", "geogebra", "chartjs"):
             self.assertIn(name, s.RULES)
         self.assertLessEqual(len(s.RULES.splitlines()), 8)  # RULES vào mọi chat: không để phình
 
