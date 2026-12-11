@@ -16,7 +16,8 @@
   const fmt = (a) => "[" + a.join(", ") + "]";
   const post = (msg) => window.parent.postMessage(msg, "*");
   // Gửi ngay (đọc scrollHeight tự tính layout); rAF có thể không chạy khi iframe sandbox chưa hiện trên màn hình.
-  const resize = () => post({ type: "deeptutor:visualization:resize", height: document.documentElement.scrollHeight });
+  // Báo chiều cao nội dung, không dùng scrollHeight: nó ≥ chiều cao iframe nên host (cao = báo + 8px) phình mãi.
+  const resize = () => post({ type: "deeptutor:visualization:resize", height: document.body.offsetHeight });
   const isContiguous = (v) => T.isContiguous(v.shape, v.strides);
 
   function parseList(text) {

@@ -21,7 +21,8 @@
     return e;
   };
   const post = (msg) => window.parent.postMessage(msg, "*");
-  const resize = () => post({ type: "deeptutor:visualization:resize", height: document.documentElement.scrollHeight });
+  // Báo chiều cao nội dung, không dùng scrollHeight: nó ≥ chiều cao iframe nên host (cao = báo + 8px) phình mãi.
+  const resize = () => post({ type: "deeptutor:visualization:resize", height: document.body.offsetHeight });
   const num = (v) => (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(1) : String(+v.toFixed(3)));
   const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
