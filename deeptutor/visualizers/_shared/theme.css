@@ -1,16 +1,19 @@
-/* Bảng màu + kiểu chung (phong cách v2 tối giản). Màu chỉ ở con số; cam = chỗ đổi / đang chọn. */
+/* Bảng màu + kiểu chung: nền tối, màu dịu. Màu chỉ ở con số; cam = chỗ đổi / đang chọn. */
+/* Nền/chữ lấy đúng .dark của DeepTutor (--card #242220); color-scheme dark để iframe không bị trình duyệt tô trắng. */
 :root {
-  --c-batch: #64748b;
-  --c-seq: #2563eb;
-  --c-head: #7c3aed;
-  --c-d: #16a34a;
-  --c-chg: #ea580c;
-  --c-chg-bg: #fff7ed;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --faint: #94a3b8;
-  --line: #e2e8f0;
-  --soft: #f1f5f9;
+  color-scheme: dark;
+  --bg: #242220;
+  --c-batch: #a8a29e;
+  --c-seq: #8fb3e0;
+  --c-head: #b9a3e3;
+  --c-d: #9cc995;
+  --c-chg: #e9a06b;
+  --c-chg-bg: rgba(233, 160, 107, .14);
+  --ink: #e8e4de;
+  --muted: #9b9590;
+  --faint: #7a746f;
+  --line: #3a3634;
+  --soft: #2e2b29;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
@@ -24,8 +27,8 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var
 .link:focus-visible, .player:focus-visible, .player button:focus-visible { outline: 2px solid var(--c-seq); outline-offset: 2px; }
 
 .player { display: flex; align-items: center; gap: 6px; margin: 12px 0; flex-wrap: wrap; border-radius: 8px; }
-.player button { min-width: 34px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; cursor: pointer; }
-.player button:hover { background: var(--soft); }
+.player button { min-width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 14px; cursor: pointer; }
+.player button:hover { background: var(--line); }
 .player-bar { flex: 1 1 80px; min-width: 60px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .player-bar span { display: block; height: 100%; background: var(--c-seq); transition: width .2s; }
 .player-label { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 72px; text-align: right; }

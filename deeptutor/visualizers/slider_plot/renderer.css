@@ -1,7 +1,7 @@
 /* Màu chung trong ../_shared/theme.css (được inline trước file này). */
-:root { --axis: #cbd5e1; --err: #b91c1c; }
+:root { --axis: #5a5450; --err: #f28b82; }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; background: #fff; overflow-x: hidden; }
+body { margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; background: var(--bg); overflow-x: hidden; }
 h1 { font-size: 17px; font-weight: 650; margin: 0 0 2px; }
 .caption { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .expr { font-size: 12px; font-weight: 500; color: var(--faint); margin-bottom: 6px; overflow-wrap: anywhere; }
@@ -12,11 +12,11 @@ h1 { font-size: 17px; font-weight: 650; margin: 0 0 2px; }
 .curve { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .curve.main { stroke: var(--c-seq); }
 .curve.cmp { stroke: var(--c-chg); stroke-dasharray: 6 5; stroke-width: 2.2; }
-.clabel { font: 600 13px var(--mono); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.clabel { font: 600 13px var(--mono); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .clabel.main { fill: var(--c-seq); }
 .clabel.cmp { fill: var(--c-chg); }
-.ball { fill: var(--c-chg); stroke: #fff; stroke-width: 2; }
-.dot { fill: var(--c-chg); opacity: .6; stroke: #fff; stroke-width: 1.5; }
+.ball { fill: var(--c-chg); stroke: var(--bg); stroke-width: 2; }
+.dot { fill: var(--c-chg); opacity: .6; stroke: var(--bg); stroke-width: 1.5; }
 .hop { fill: none; stroke: var(--c-chg); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .5; }
 .readout { font-size: 13px; font-weight: 500; color: var(--ink); min-height: 1.4em; }
 .readout.warn { color: var(--c-chg); font-weight: 600; }
