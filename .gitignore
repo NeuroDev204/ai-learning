@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .superpowers/
 .pytest_cache/
+# skill Archify cài cục bộ (npx skills add ... --agent claude-code), mỗi máy tự cài
+.claude/skills/
+skills-lock.json

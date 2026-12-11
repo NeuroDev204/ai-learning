@@ -18,6 +18,10 @@ Gia sư chính là DeepTutor + Gemini (xem `deeptutor/README.md`); Claude chỉ 
 
 - **Bài có code:** hiển thị code đầy đủ trong chat (chia từng bước nhỏ, có giải thích từng dòng) để người học tự gõ lại cho quen tay vào `lessons/<id>/code/`. Không tự viết hộ phần người học cần gõ. Sau khi người học gõ xong, chạy so sánh kết quả với bản gốc trong `upstream/`.
 
+- **Hình minh họa:** chỉ khi người học gọi ("vẽ hình cho bài này"), dùng skill Archify (sơ đồ luồng hoặc trang giải thích) và lưu vào `lessons/<id>/hinh/*.html`, có link từ `bai-giang.md`. Trước khi lưu, grep `/home/`, email, key (sync từ chối commit nếu có). Hình có thanh trượt để gia sư DeepTutor vẽ bằng `visualize`.
+
+[archify explainer: on-demand]
+
 ## Quy trình một bài
 1. Đọc bài gốc trong `upstream/phases/<id>/`.
 2. `python3 scripts/scaffold.py <id>` tạo thư mục `lessons/<id>/`.
