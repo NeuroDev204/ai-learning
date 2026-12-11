@@ -53,7 +53,24 @@
   // 3 chữ số có nghĩa cho số thập phân để vừa ô; số nguyên giữ nguyên.
   const formatValue = (v) => (Number.isInteger(v) ? String(v) : String(+v.toPrecision(3)));
 
-  const api = { strides, offset, unravel, canReshape, transpose, validateShape, product, isContiguous, formatValue, MAX_DIMS, MAX_SIZE };
+  // Offset bộ nhớ của từng phần tử theo thứ tự đọc (row-major) của view.
+  function readingOrder(shape, st) {
+    return Array.from({ length: product(shape) }, (_, f) => offset(unravel(f, shape), st));
+  }
+
+  // Nhóm phần tử bay cùng một bước: ít (≤ 24) thì từng phần tử, nhiều thì từng hàng (chiều cuối).
+  function animSteps(order, lastDim) {
+    const size = order.length <= 24 ? 1 : lastDim;
+    const out = [];
+    for (let i = 0; i < order.length; i += size) out.push(order.slice(i, i + size));
+    return out;
+  }
+
+  // Màu theo chiều, đếm từ cuối: d, seq, head, batch (giống quy ước attention b·h·s·d).
+  const AXES = { 1: ["c-d"], 2: ["c-seq", "c-d"], 3: ["c-batch", "c-seq", "c-d"], 4: ["c-batch", "c-head", "c-seq", "c-d"] };
+  const axisClasses = (ndim) => AXES[ndim].slice();
+
+  const api = { readingOrder, animSteps, axisClasses, strides, offset, unravel, canReshape, transpose, validateShape, product, isContiguous, formatValue, MAX_DIMS, MAX_SIZE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TensorLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

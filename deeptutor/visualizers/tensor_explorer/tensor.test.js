@@ -47,3 +47,17 @@ test("formatValue rút gọn số thập phân cho vừa ô", () => {
   assert.equal(T.formatValue(-0.53), "-0.53");
   assert.equal(T.formatValue(0.000123456), "0.000123");
 });
+
+test("readingOrder contiguous", () => assert.deepEqual(T.readingOrder([2, 3], [3, 1]), [0, 1, 2, 3, 4, 5]));
+test("readingOrder transposed", () => assert.deepEqual(T.readingOrder([3, 2], [1, 3]), [0, 3, 1, 4, 2, 5]));
+test("animSteps one per element when small", () => assert.equal(T.animSteps([...Array(24).keys()], 4).length, 24));
+test("animSteps groups rows when > 24", () => {
+  const g = T.animSteps([...Array(64).keys()], 8);
+  assert.equal(g.length, 8);
+  assert.deepEqual(g[1], [8, 9, 10, 11, 12, 13, 14, 15]);
+});
+test("axisClasses", () => {
+  assert.deepEqual(T.axisClasses(3), ["c-batch", "c-seq", "c-d"]);
+  assert.deepEqual(T.axisClasses(4), ["c-batch", "c-head", "c-seq", "c-d"]);
+  assert.deepEqual(T.axisClasses(1), ["c-d"]);
+});

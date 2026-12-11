@@ -94,6 +94,7 @@
         opts.onStep(0, { animate: false });
       },
       goto(step) { dispatch({ type: "goto", step }); },
+      play() { if (!state.playing) dispatch({ type: "toggle" }); },
       destroy() { state = { ...state, playing: false }; syncTimer(); el.remove(); },
     };
   }
