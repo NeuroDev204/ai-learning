@@ -182,7 +182,9 @@
 
   window.addEventListener("message", (e) => {
     const d = e.data;
-    if (d && d.type === "deeptutor:visualization:render") load(d.payload);
+    // DeepTutor gói payload thành {format, data} (VisualizationPayload); data mới là JSON của mình.
+    const p = d && d.payload;
+    if (d && d.type === "deeptutor:visualization:render") load(p && typeof p === "object" && "format" in p && "data" in p ? p.data : p);
   });
   window.addEventListener("resize", () => st && resize());
 })();
