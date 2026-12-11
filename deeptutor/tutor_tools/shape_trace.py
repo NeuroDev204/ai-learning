@@ -3,7 +3,7 @@
 Gia sư DeepTutor gọi qua công cụ exec (thư mục này mount read-only ở /app/curriculum/tools):
     import sys; sys.path.insert(0, "/app/curriculum/tools")
     from shape_trace import show
-    show(path="/app/curriculum/upstream/.../tensors.py", func="demo_attention_einsum")   # code của bài
+    show(lesson="12-tensor-operations", func="demo_attention_einsum")                     # code của bài (tự tìm file)
     show(code="import numpy as np\\nX = np.zeros((2, 3))")                               # code người học dán
 
 Chỉ theo dõi frame chính (thân module khi chạy code/file, hoặc thân hàm `func`); hàm con được gọi bên trong
@@ -11,7 +11,9 @@ không được vẽ, để sơ đồ ngắn. Output của chính code bị nu�
 """
 from __future__ import annotations
 
+import ast
 import contextlib
+import glob
 import io
 import linecache
 import os
@@ -19,7 +21,13 @@ import runpy
 import sys
 import traceback
 
+# Runner sandbox của DeepTutor giới hạn bộ nhớ ảo (RLIMIT_AS); OpenBLAS nhiều luồng xin trước nhiều bộ nhớ ảo nên
+# numpy báo "Memory allocation still failed". Đặt 1 luồng trước khi code của bài import numpy.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 MAX_LABEL = 48
+UPSTREAM = "/app/curriculum/upstream"  # bài gốc mount read-only trong DeepTutor
 
 
 def _shape(v):
@@ -121,6 +129,41 @@ def to_mermaid(steps, error: str | None = None, limit: int = 40) -> str:
     return "\n".join(out)
 
 
-def show(path: str | None = None, code: str | None = None, func: str | None = None, limit: int = 40) -> None:
+def _functions(path: str) -> list[str]:
+    try:
+        tree = ast.parse(open(path, encoding="utf-8").read())
+    except (OSError, SyntaxError):
+        return []
+    return [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+
+
+def find_lesson_code(lesson: str, func: str | None, root: str = UPSTREAM) -> tuple[str | None, str | None]:
+    """Tìm file .py trong code của bài chứa hàm `func`. Trả (đường dẫn, None) hoặc (None, lời nhắc để gọi lại)."""
+    dirs = glob.glob(os.path.join(root, "phases", "*", lesson))
+    if not dirs:
+        return None, f"Không thấy bài {lesson!r}. Dùng đúng id thư mục bài, ví dụ 12-tensor-operations."
+    files = sorted(glob.glob(os.path.join(dirs[0], "code", "**", "*.py"), recursive=True))
+    found = {f: _functions(f) for f in files}
+    for f, names in found.items():
+        if func in names:
+            return f, None
+    names = sorted({n for ns in found.values() for n in ns})
+    return None, (f"Không có hàm {func!r} trong code bài {lesson}. Gọi lại với một trong các hàm: "
+                  + ", ".join(names) if names else f"Bài {lesson} không có file code Python.")
+
+
+def show(path: str | None = None, code: str | None = None, func: str | None = None, limit: int = 40,
+         lesson: str | None = None, root: str = UPSTREAM) -> None:
+    if lesson:
+        path, hint = find_lesson_code(lesson, func, root)
+        if hint:
+            print(hint)
+            return
+    if path is not None and not os.path.isfile(path):
+        print(f"Không thấy file {os.path.basename(path)}. Dùng show(lesson=\"<id bài>\", func=\"<tên hàm>\") để tự tìm file.")
+        return
+    if path is not None and func and func not in _functions(path):
+        print(f"Không có hàm {func!r} trong {os.path.basename(path)}. Các hàm có: " + ", ".join(_functions(path)))
+        return
     steps, error = trace(path=path, code=code, func=func)
     print(to_mermaid(steps, error, limit))

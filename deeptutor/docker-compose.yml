@@ -15,6 +15,52 @@ services:
       - ../upstream:/app/curriculum/upstream:ro
       - ../lessons:/app/curriculum/lessons:ro
       - ../PROGRESS.md:/app/curriculum/PROGRESS.md:ro
+      - ./tutor_tools:/app/curriculum/tools:ro
+      # Workspace ở đường dẫn cố định /workspace, chung với sandbox-runner (theo compose gốc của DeepTutor).
+      - ./data/user/workspace:/workspace
+    environment:
+      # Công cụ exec (gia sư chạy code) gửi sang container sandbox-runner, không chạy trong container này.
+      - DEEPTUTOR_SANDBOX_RUNNER_URL=http://sandbox-runner:8900
+      - DEEPTUTOR_WORKSPACE_ROOT=/workspace
+      - DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS=/workspace
+    depends_on:
+      - sandbox-runner
+    restart: unless-stopped
+
+  # Hộp cát chạy code do gia sư viết (chép từ compose gốc DeepTutor, dùng lại image đã ghim vì có sẵn numpy
+  # và runner/server.py). Không có key, không thấy ./data ngoài workspace; chỉ ghi được workspace/outputs.
+  sandbox-runner:
+    image: ghcr.io/hkuds/deeptutor:1.7.5
+    entrypoint: ["python", "/app/deeptutor/services/sandbox/runner/server.py"]
+    user: "1000:1000"
+    volumes:
+      - ./data/user/workspace:/workspace:ro
+      - ./data/user/workspace/outputs:/workspace/outputs
+      # Workspace kiểu ws_* (vd "General workspace") nằm ở đây: CHỈ ĐỌC — code của gia sư chạy và in kết quả
+      # được, nhưng không sửa được file nào của người học (code ghi file sẽ báo lỗi read-only).
+      - ./data/user/workspaces:/app/data/user/workspaces:ro
+      - ../upstream:/app/curriculum/upstream:ro
+      - ../lessons:/app/curriculum/lessons:ro
+      - ./tutor_tools:/app/curriculum/tools:ro
+    environment:
+      - DEEPTUTOR_RUNNER_ALLOWED_WORKDIRS=/workspace/outputs:/app/data/user/workspaces
+      - RUNNER_PORT=8900
+      - HOME=/tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8900/health',timeout=3).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
 
   cloudflared:

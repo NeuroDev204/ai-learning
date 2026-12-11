@@ -70,5 +70,50 @@ class ShapeTraceTests(unittest.TestCase):
         self.assertEqual([n for _, _, n, _ in steps], ["Z"])
 
 
+class SandboxEnvTests(unittest.TestCase):
+    def test_single_thread_blas_by_default(self):
+        # Runner DeepTutor giới hạn RLIMIT_AS; OpenBLAS nhiều luồng xin bộ nhớ ảo lớn và numpy không import được.
+        import os, subprocess
+        r = subprocess.run([sys.executable, "-c", "import os, sys; sys.path.insert(0, sys.argv[1]); import shape_trace; "
+                            "print(os.environ.get('OPENBLAS_NUM_THREADS'), os.environ.get('OMP_NUM_THREADS'))",
+                            str(Path(st.__file__).parent)], capture_output=True, text=True,
+                           env={k: v for k, v in os.environ.items() if k not in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS")})
+        self.assertEqual(r.stdout.split(), ["1", "1"])
+
+
+class LessonLookupTests(unittest.TestCase):
+    """Gia sư chỉ biết id bài + tên hàm; đoán sai đường dẫn file (vd tensor_ops.py) là chuyện thường."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        code = Path(self.tmp.name) / "phases" / "01-math" / "12-tensor-operations" / "code"
+        code.mkdir(parents=True)
+        (code / "tensors.py").write_text("import numpy as np\ndef demo_x():\n    A = np.ones((2, 3))\n    return A\n")
+        (code / "other.py").write_text("def helper():\n    pass\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_lesson_and_func_find_the_file(self):
+        out = run_show(lesson="12-tensor-operations", func="demo_x", root=self.tmp.name)
+        self.assertIn("A (2, 3)", out)
+
+    def test_unknown_func_lists_functions(self):
+        out = run_show(lesson="12-tensor-operations", func="demo_attention", root=self.tmp.name)
+        self.assertIn("demo_x", out)
+        self.assertIn("helper", out)
+        self.assertNotIn(self.tmp.name, out)
+
+    def test_unknown_lesson_says_so(self):
+        out = run_show(lesson="99-khong-co", func="demo_x", root=self.tmp.name)
+        self.assertIn("99-khong-co", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_wrong_path_does_not_crash(self):
+        out = run_show(path=str(Path(self.tmp.name) / "tensor_ops.py"), func="demo_x")
+        self.assertIn("Không thấy file", out)
+        self.assertNotIn("Traceback", out)
+
+
 if __name__ == "__main__":
     unittest.main()
