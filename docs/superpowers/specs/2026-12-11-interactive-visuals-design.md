@@ -15,6 +15,7 @@ Bài giảng chỉ có chữ + code. Người học muốn *thấy* khái niệm
 
 ## Kết quả điều tra (2026-12-11)
 - Chat DeepTutor có công cụ `visualize` (`/app/deeptutor/visualizers/`, `agents/visualize/`). Loại có sẵn: `svg`, `mermaid`, `mindmap`, `chartjs`, `html`, `geogebra`, `manim_image`, `manim_video`.
+- `visualize` **không** phải công cụ của chat thường: nó là một chế độ riêng (cạnh Deep Research), bật theo từng tin nhắn, cần model hỗ trợ tool calling. Chat thường hiển thị được khối ```mermaid. Vì vậy `RULES`: mermaid vẽ ngay trong chat; thanh trượt/chart thì gia sư nhắc người học chuyển sang chế độ Visualize.
 - `book/blocks/interactive|concept_graph|figure` thuộc tính năng Book, không phải chat.
 - Archify vẽ 10 loại sơ đồ (kiến trúc, luồng, dataflow, sequence…) và trang giải thích; không làm widget điều khiển phép tính. Mặc định nó *gợi ý* làm trang trong mọi chat (`offer`).
 - Máy này: DeepTutor mới, chưa có key Gemini, KB trống, chưa có timer `ai-learning-sync` (file unit không nằm trong repo).
