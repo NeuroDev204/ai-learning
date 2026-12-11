@@ -37,7 +37,7 @@ class SyncTests(unittest.TestCase):
         self.db.commit()
 
     def fake(self, prompt, key, model):
-        return {"ghi_chu": "# Ghi chú\n## Trạng thái hiện tại\nXong phần X.\n", "on_tap": "# Ôn\nB"}
+        return {"bai_giang": "# Bài giảng\nG", "ghi_chu": "# Ghi chú\n## Trạng thái hiện tại\nXong phần X.\n", "on_tap": "# Ôn\nB"}
 
     def tick(self):
         return s.tick(self.root, self.data, call=self.fake, do_publish=lambda r, j: self.published.append(j))

@@ -25,7 +25,7 @@ class GhiChuTests(unittest.TestCase):
 
     def fake(self, prompt, key, model):
         self.calls.append(prompt)
-        return {"ghi_chu": "# Ghi chú\nA", "on_tap": "# Ôn tập\nB"}
+        return {"bai_giang": "# Bài giảng\nG", "ghi_chu": "# Ghi chú\nA", "on_tap": "# Ôn tập\nB"}
 
     def run_(self, call=None):
         return g.run(LID, self.chat, self.root, self.up, self.prog, call=call or self.fake, key="k", model="m", today="2026-12-10")
@@ -33,8 +33,9 @@ class GhiChuTests(unittest.TestCase):
     def lesson(self):
         return self.root / "lessons" / LID
 
-    def test_writes_three_files_and_marks_done(self):
+    def test_writes_four_files_and_marks_done(self):
         d = self.run_()
+        self.assertIn("G", (d / "bai-giang.md").read_text(encoding="utf-8"))
         self.assertIn("A", (d / "ghi-chu.md").read_text(encoding="utf-8"))
         self.assertIn("B", (d / "on-tap.md").read_text(encoding="utf-8"))
         self.assertIn("entropy là gì?", (d / "nhat-ky-chat.md").read_text(encoding="utf-8"))
@@ -44,6 +45,19 @@ class GhiChuTests(unittest.TestCase):
         self.assertFalse(self.lesson().exists())
         self.run_()
         self.assertTrue((self.lesson() / "code").is_dir())
+
+    def test_lesson_dir_with_only_hinh_gets_all_files(self):
+        (self.lesson() / "hinh").mkdir(parents=True)
+        d = self.run_()
+        self.assertIn("G", (d / "bai-giang.md").read_text(encoding="utf-8"))
+        self.assertTrue((d / "code" / ".gitkeep").is_file())
+
+    def test_refuses_when_bai_giang_exists(self):
+        self.lesson().mkdir(parents=True)
+        (self.lesson() / "bai-giang.md").write_text("1\n2\n3\n4\n5\n", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            self.run_()
+        self.assertEqual(len(self.calls), 0)
 
     def test_refuses_when_notes_exist(self):
         self.lesson().mkdir(parents=True)
@@ -56,7 +70,7 @@ class GhiChuTests(unittest.TestCase):
 
     def test_redacts_chat_and_output(self):
         self.chat.write_text("key AIza" + "B" * 30 + " mail a.b@x.vn", encoding="utf-8")
-        leak = lambda p, k, m: (self.calls.append(p), {"ghi_chu": "AIza" + "C" * 30, "on_tap": "x"})[1]
+        leak = lambda p, k, m: (self.calls.append(p), {"bai_giang": "AIza" + "D" * 30, "ghi_chu": "AIza" + "C" * 30, "on_tap": "x"})[1]
         self.run_(call=leak)
         for f in self.lesson().glob("*.md"):
             t = f.read_text(encoding="utf-8")
@@ -75,7 +89,7 @@ class GhiChuTests(unittest.TestCase):
 
     def test_bad_json_keys_writes_nothing(self):
         with self.assertRaises(SystemExit):
-            self.run_(call=lambda p, k, m: {"ghi_chu": "x"})
+            self.run_(call=lambda p, k, m: {"ghi_chu": "x", "on_tap": "y"})
         self.assertNotIn("[x]", self.prog.read_text(encoding="utf-8"))
 
     def test_unknown_lesson_id_rejected_before_anything(self):
@@ -100,7 +114,7 @@ class GhiChuTests(unittest.TestCase):
 
     def test_prompt_has_structure(self):
         p = g.build_prompt(LID, "chat", "2026-12-10")
-        for s in [LID, "Trạng thái hiện tại (2026-12-10)", "Lỗi người học gặp"]:
+        for s in [LID, "Trạng thái hiện tại (2026-12-10)", "Lỗi người học gặp", "# Bài giảng: " + LID, "bai_giang"]:
             self.assertIn(s, p)
 
 

@@ -22,14 +22,19 @@ class ScaffoldTests(unittest.TestCase):
                 with self.assertRaises(ValueError, msg=bad):
                     scaffold.scaffold(bad, Path(t))
 
-    def test_refuses_to_overwrite(self):
+    def test_fills_missing_without_overwriting(self):
+        # Thư mục bài đã có sẵn (vd hinh/ commit trước): vẫn phải đủ file + code/ trống, không đè bài đã viết.
         with tempfile.TemporaryDirectory() as t:
-            d = scaffold.scaffold("00-a/01-x", Path(t))
+            d = Path(t) / "lessons" / "00-a" / "01-x"
+            (d / "hinh").mkdir(parents=True)
             (d / "ghi-chu.md").write_text("mine", encoding="utf-8")
-            with self.assertRaises(FileExistsError):
-                scaffold.scaffold("00-a/01-x", Path(t))
+            self.assertEqual(scaffold.scaffold("00-a/01-x", Path(t)), d)
             self.assertEqual((d / "ghi-chu.md").read_text(encoding="utf-8"), "mine")
-
+            for f in FILES:
+                self.assertTrue((d / f).is_file(), f)
+            self.assertEqual([x.name for x in (d / "code").iterdir()], [".gitkeep"])
+            scaffold.scaffold("00-a/01-x", Path(t))  # chạy lại không lỗi
+            self.assertEqual((d / "ghi-chu.md").read_text(encoding="utf-8"), "mine")
 
 if __name__ == "__main__":
     unittest.main()

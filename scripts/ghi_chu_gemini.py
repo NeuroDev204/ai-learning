@@ -21,7 +21,7 @@ UPSTREAM = ROOT / "upstream"
 PROGRESS = ROOT / "PROGRESS.md"
 DEFAULT_MODEL = "gemini-3.5-flash"  # gemini-2.5-flash: 404 cho tài khoản mới (12/2026)
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-FILES = ("ghi-chu.md", "on-tap.md", "nhat-ky-chat.md")
+FILES = ("bai-giang.md", "ghi-chu.md", "on-tap.md", "nhat-ky-chat.md")
 
 
 def load_key(env_path: Path) -> tuple[str, str]:
@@ -42,7 +42,8 @@ def load_key(env_path: Path) -> tuple[str, str]:
 def build_prompt(lesson_id: str, chat_md: str, today: str) -> str:
     return f"""Bạn là trợ giảng. Dưới đây là toàn bộ cuộc chat học bài {lesson_id} giữa người học và gia sư.
 Chỉ dựa trên nội dung chat, không bịa thêm. Viết bằng tiếng Việt, thuật ngữ giữ tiếng Anh.
-Trả về JSON đúng hai khoá, giá trị là Markdown:
+Trả về JSON đúng ba khoá, giá trị là Markdown:
+- "bai_giang": bắt đầu bằng "# Bài giảng: {lesson_id}", gồm mục tiêu, ví dụ đời thường, từ vựng (thuật ngữ + giải thích), rồi từng phần theo đúng thứ tự gia sư đã dạy, giữ nguyên các đoạn code và sơ đồ mermaid quan trọng trong chat.
 - "ghi_chu": bắt đầu bằng "# Ghi chú: {lesson_id}", gồm mục "## Trạng thái hiện tại ({today})" (đã học tới đâu, việc tiếp theo) và mục "## Lỗi người học gặp" (hiểu sai, lỗi code; ghi "Không có" nếu không thấy).
 - "on_tap": bắt đầu bằng "# Ôn tập: {lesson_id}", gồm 3-6 câu hỏi ôn kèm đáp án ngắn, bám nội dung đã học.
 
@@ -82,15 +83,15 @@ def run(lesson_id: str, chat_path: Path, root: Path, upstream: Path, progress_pa
     if lesson_id not in list_lessons(upstream):  # a typo would write notes, then fail to mark done
         raise SystemExit(f"Không có bài {lesson_id} trong upstream/phases.")
     d = root / "lessons" / lesson_id
-    if not d.exists():
-        scaffold(lesson_id, root)
+    scaffold(lesson_id, root)  # chỉ bổ sung file/thư mục thiếu, không ghi đè
     taken = [f for f in FILES if _has_content(d / f)]
     if taken:  # check before calling Gemini: never overwrite, never burn quota
         raise FileExistsError(f"{d} đã có nội dung trong {', '.join(taken)}; không ghi đè.")
     chat = redact(chat_path.read_text(encoding="utf-8"))
     out = call(build_prompt(lesson_id, chat, today or date.today().isoformat()), key, model)
-    if not isinstance(out, dict) or not all(isinstance(out.get(k), str) for k in ("ghi_chu", "on_tap")):
-        raise SystemExit("Gemini trả thiếu khoá ghi_chu/on_tap; không ghi file nào.")
+    if not isinstance(out, dict) or not all(isinstance(out.get(k), str) for k in ("bai_giang", "ghi_chu", "on_tap")):
+        raise SystemExit("Gemini trả thiếu khoá bai_giang/ghi_chu/on_tap; không ghi file nào.")
+    (d / "bai-giang.md").write_text(redact(out["bai_giang"]).rstrip() + "\n", encoding="utf-8")
     (d / "ghi-chu.md").write_text(redact(out["ghi_chu"]).rstrip() + "\n", encoding="utf-8")
     (d / "on-tap.md").write_text(redact(out["on_tap"]).rstrip() + "\n", encoding="utf-8")
     (d / "nhat-ky-chat.md").write_text(chat.rstrip() + "\n", encoding="utf-8")
