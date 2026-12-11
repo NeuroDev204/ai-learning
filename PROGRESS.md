@@ -1,4 +1,4 @@
-Bài hiện tại: 01-math-foundations/12-tensor-operations
+Bài hiện tại: 01-math-foundations/13-numerical-stability
 
 
 ## 00-setup-and-tooling
@@ -30,7 +30,7 @@ Bài hiện tại: 01-math-foundations/12-tensor-operations
 - [x] 01-math-foundations/09-information-theory
 - [x] 01-math-foundations/10-dimensionality-reduction
 - [x] 01-math-foundations/11-singular-value-decomposition
-- [ ] 01-math-foundations/12-tensor-operations
+- [x] 01-math-foundations/12-tensor-operations
 - [ ] 01-math-foundations/13-numerical-stability
 - [ ] 01-math-foundations/14-norms-and-distances
 - [ ] 01-math-foundations/15-statistics-for-ml
