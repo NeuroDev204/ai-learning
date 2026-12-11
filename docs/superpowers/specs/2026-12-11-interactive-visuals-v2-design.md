@@ -35,7 +35,13 @@ Người học (chưa có nền tảng AI, học bằng tiếng Việt) thấy b
 ### L1 — Đo mốc (trước khi xây)
 Chạy thử bài 12 trong DeepTutor (Task 2 của plan v1): chat thường (mermaid) và chế độ Visualize (`chartjs`, `geogebra`, `html`). Ghi 3–5 dòng vào spec này: cái gì hiện được, cái gì lỗi/xấu. Kết quả dùng để chỉnh payload của L2, không chặn L2.
 
-Đã kiểm (2026-12-11): `deeptutor_cli run visualize "Vẽ chart đường của hàm sigmoid..."` với `gemini-3.5-flash-lite` → model gọi `submit_visualization`, payload `chartjs` được nhận (5.5k token). Tool calling chạy được, nên L2 không bị chặn bởi model. *Quyết định của người thiết kế:* nếu agent không tự chọn visualizer riêng, người học gọi đích danh trong câu hỏi ("dùng tensor_explorer…") — host có hỗ trợ chọn visualizer theo yêu cầu (`_requested_visualizer`); không đổi model.
+Đã kiểm (2026-12-11): `deeptutor_cli run visualize "Vẽ chart đường của hàm sigmoid..."` với `gemini-3.5-flash-lite` → model gọi `submit_visualization`, payload `chartjs` được nhận (5.5k token). Tool calling chạy được, nên L2 không bị chặn bởi model.
+
+Mốc L1 đo bằng CLI (Task 1 plan v2):
+- `geogebra` **chưa cài** ("Visualizer 'geogebra' is unavailable"; có sẵn: svg, mermaid, mindmap, chartjs, html…). Agent tự lùi về `html`, trượt kiểm tra HTML 2 lần rồi mới qua: 33.2k token cho một đồ thị có thanh trượt.
+- `html` (lưới tensor bấm được): trượt kiểm tra 1 lần ("controls need labels"), lần 2 qua: 16.8k token.
+- Chat thường: gia sư trả khối mermaid `graph TD` đúng luồng shape qua self-attention (6.5k token).
+- Kết luận: thanh trượt/lưới tensor qua `html` chạy được nhưng tốn 3–5 lần token và mỗi lần ra một kiểu → đúng lý do làm `slider_plot`/`tensor_explorer`. `RULES` bỏ nhắc `geogebra` (không có sẵn; `slider_plot` thay vai trò). *Quyết định của người thiết kế:* nếu agent không tự chọn visualizer riêng, người học gọi đích danh trong câu hỏi ("dùng tensor_explorer…") — host có hỗ trợ chọn visualizer theo yêu cầu (`_requested_visualizer`); không đổi model.
 
 ### L2 — Hai visualizer riêng (DeepTutor)
 Nguồn đặt trong repo: `deeptutor/visualizers/<id>/` (commit được). Mỗi gói tuân **nguyên tắc tương tác lấy từ cc-skills** (`show-me`, `interactive-diagram`): mỗi hình trả lời một câu hỏi; có chú thích (legend); nhãn tiếng Việt, thuật ngữ tiếng Anh giữ kèm giải thích ngắn, ví dụ "stride (bước nhảy trong bộ nhớ)"; điều khiển dùng được bằng bàn phím; tôn trọng `prefers-reduced-motion`; không tràn ngang trên màn hình hẹp; một dòng chú thích nói hình cho thấy gì.
