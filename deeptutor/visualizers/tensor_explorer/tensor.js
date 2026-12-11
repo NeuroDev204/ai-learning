@@ -44,7 +44,16 @@
     return null;
   }
 
-  const api = { strides, offset, unravel, canReshape, transpose, validateShape, product, MAX_DIMS, MAX_SIZE };
+  // Giống NumPy c_contiguous: chiều size 1 không ảnh hưởng, stride của nó bỏ qua.
+  function isContiguous(shape, st) {
+    const want = strides(shape);
+    return shape.every((n, i) => n === 1 || st[i] === want[i]);
+  }
+
+  // 3 chữ số có nghĩa cho số thập phân để vừa ô; số nguyên giữ nguyên.
+  const formatValue = (v) => (Number.isInteger(v) ? String(v) : String(+v.toPrecision(3)));
+
+  const api = { strides, offset, unravel, canReshape, transpose, validateShape, product, isContiguous, formatValue, MAX_DIMS, MAX_SIZE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TensorLogic = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

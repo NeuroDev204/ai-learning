@@ -33,3 +33,17 @@ test("validateShape báo lỗi tiếng Việt khi vượt giới hạn", () => {
   assert.equal(typeof T.validateShape("2,3"), "string");
   assert.equal(T.validateShape([2, 3]), null);
 });
+
+test("isContiguous bỏ qua chiều size 1 (khớp NumPy c_contiguous)", () => {
+  assert.equal(T.isContiguous([2, 3, 4], [12, 4, 1]), true);
+  assert.equal(T.isContiguous([4, 2, 3], [1, 12, 4]), false);
+  // np.zeros((1,3,4)).transpose(1,0,2): shape (3,1,4), strides (4,12,1) -> c_contiguous=True
+  assert.equal(T.isContiguous([3, 1, 4], [4, 12, 1]), true);
+});
+
+test("formatValue rút gọn số thập phân cho vừa ô", () => {
+  assert.equal(T.formatValue(23), "23");
+  assert.equal(T.formatValue(3.7036800000000003), "3.7");
+  assert.equal(T.formatValue(-0.53), "-0.53");
+  assert.equal(T.formatValue(0.000123456), "0.000123");
+});

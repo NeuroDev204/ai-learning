@@ -49,7 +49,9 @@
   function autoY() {
     const ys = [st.f, st.g].filter(Boolean).flatMap((fn) => samples(fn).map((s) => s[1])).filter(isNum);
     if (!ys.length) return null;
-    let lo = Math.min(...ys), hi = Math.max(...ys);
+    // Bỏ 1% hai đầu: gần cực (1/x, tan) vài mẫu rất lớn sẽ ép phần còn lại của đường cong thành đường thẳng.
+    ys.sort((a, b) => a - b);
+    let lo = ys[Math.floor(ys.length * 0.01)], hi = ys[Math.ceil(ys.length * 0.99) - 1];
     if (lo === hi) { lo -= 1; hi += 1; }
     const pad = (hi - lo) * 0.05;
     return [lo - pad, hi + pad];
@@ -89,15 +91,11 @@
     const [x0, x1] = st.p.x_range, [y0, y1] = st.yr;
     const sx = (x) => M.l + ((x - x0) / (x1 - x0)) * (W - M.l - M.r);
     const sy = (y) => H - M.b - ((y - y0) / (y1 - y0)) * (H - M.t - M.b);
-    const span = y1 - y0;
-    let d = "", pen = false;
-    for (const [x, y] of samples(fn)) {
-      // NaN hoặc vọt quá xa khung => nhấc bút, không nối qua điểm không xác định.
-      if (!isNum(y) || y < y0 - 10 * span || y > y1 + 10 * span) { pen = false; continue; }
-      d += (pen ? "L" : "M") + sx(x).toFixed(2) + " " + sy(y).toFixed(2);
-      pen = true;
-    }
-    return d;
+    // Nhấc bút ở NaN và ở cực (xem curve.js); điểm quá xa khung bị kẹp để SVG không nhận số khổng lồ.
+    const clampY = (y) => Math.min(y1 + 10 * (y1 - y0), Math.max(y0 - 10 * (y1 - y0), y));
+    return window.CurveLogic.curveSegments((x) => fn({ ...st.vals, x }), x0, x1, SAMPLES, st.yr)
+      .map((seg) => seg.map(([x, y], i) => (i ? "L" : "M") + sx(x).toFixed(2) + " " + sy(clampY(y)).toFixed(2)).join(""))
+      .join("");
   }
 
   function plot() {

@@ -14,10 +14,10 @@ h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px;
 .caption { margin: 0 0 6px; }
 .muted { color: var(--muted); }
 .blocks { display: flex; flex-wrap: wrap; gap: 12px; max-width: 100%; overflow-x: auto; }
-.block { border: 1px dashed var(--line); border-radius: 8px; padding: 6px; }
+.block { flex: none; border: 1px dashed var(--line); border-radius: 8px; padding: 6px; }
 .block-label { font: 12px ui-monospace, monospace; color: var(--muted); margin-bottom: 4px; }
 .grid { display: grid; gap: 3px; }
-.cell { width: var(--cell); height: var(--cell); border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: 13px ui-monospace, monospace; cursor: pointer; }
+.cell { min-width: var(--cell); width: auto; padding: 0 3px; height: var(--cell); border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: 13px ui-monospace, monospace; cursor: pointer; }
 .cell:hover { border-color: var(--sel); }
 .cell:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
 .cell.sel { background: var(--sel-bg); border-color: var(--sel); font-weight: 700; }

@@ -15,7 +15,7 @@
   const post = (msg) => window.parent.postMessage(msg, "*");
   // Gửi ngay (đọc scrollHeight tự tính layout); rAF có thể không chạy khi iframe sandbox chưa hiện trên màn hình.
   const resize = () => post({ type: "deeptutor:visualization:resize", height: document.documentElement.scrollHeight });
-  const isContiguous = (v) => fmt(v.strides) === fmt(T.strides(v.shape));
+  const isContiguous = (v) => T.isContiguous(v.shape, v.strides);
 
   function parseList(text) {
     const parts = String(text).replace(/[()[\]\s]/g, "").split(",").filter((s) => s !== "");
@@ -68,7 +68,7 @@
 
   function cell(idx) {
     const off = T.offset(idx, st.view.strides);
-    const b = el("button", "cell", String(st.memory[off]));
+    const b = el("button", "cell", T.formatValue(st.memory[off]));
     b.type = "button";
     b.setAttribute("aria-label", `phần tử ${fmt(idx)} = ${st.memory[off]}`);
     if (st.sel && fmt(st.sel) === fmt(idx)) { b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); }
@@ -80,7 +80,7 @@
     const shape = st.view.shape, nd = shape.length;
     const rows = nd >= 2 ? shape[nd - 2] : 1, cols = shape[nd - 1];
     const g = el("div", "grid");
-    g.style.gridTemplateColumns = `repeat(${cols}, var(--cell))`;
+    g.style.gridTemplateColumns = `repeat(${cols}, minmax(var(--cell), max-content))`;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) g.append(cell(nd >= 2 ? [...prefix, r, c] : [c]));
     return g;
   }
@@ -105,7 +105,7 @@
     const so = selectedOffset();
     st.memory.forEach((v, o) => {
       const m = el("div", "mem" + (o === so ? " hit" : ""));
-      m.append(el("span", "mem-v", String(v)), el("span", "mem-o", String(o)));
+      m.append(el("span", "mem-v", T.formatValue(v)), el("span", "mem-o", String(o)));
       m.setAttribute("aria-label", `bộ nhớ vị trí ${o} = ${v}`);
       row.append(m);
     });
@@ -119,7 +119,7 @@
       (isContiguous(v) ? "liên tục (contiguous)" : "không liên tục: đây là view, bộ nhớ chưa bị sắp lại")));
     if (st.sel) {
       const terms = st.sel.map((i, k) => `${i}×${v.strides[k]}`).join(" + ");
-      box.append(el("div", "formula", `Ô ${fmt(st.sel)} → offset = ${terms} = ${selectedOffset()} → giá trị ${st.memory[selectedOffset()]}`));
+      box.append(el("div", "formula", `Ô ${fmt(st.sel)} → offset = ${terms} = ${selectedOffset()} → giá trị ${T.formatValue(st.memory[selectedOffset()])}`));
     } else box.append(el("div", "muted", "Bấm một ô để xem nó nằm ở đâu trong bộ nhớ."));
     if (st.note) box.append(el("div", "note", st.note));
     return box;
@@ -150,7 +150,7 @@
       return render();
     }
     if (isContiguous(st.view)) st.note = `Reshape thành ${fmt(ns)}: bộ nhớ giữ nguyên, chỉ đổi shape và strides (view).`;
-    else { st.memory = materialize(st.view, st.memory); st.note = `Reshape thành ${fmt(ns)}: tensor đang không liên tục nên phải copy, bộ nhớ được sắp lại theo thứ tự mới.`; }
+    else { st.memory = materialize(st.view, st.memory); st.note = `Reshape thành ${fmt(ns)}: tensor đang không liên tục nên ở đây copy và sắp lại bộ nhớ theo thứ tự mới (NumPy copy khi không giữ được view; PyTorch .view() sẽ báo lỗi, cần .reshape()).`; }
     st.view = { shape: ns, strides: T.strides(ns) };
     st.sel = null;
     render();
