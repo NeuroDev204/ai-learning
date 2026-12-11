@@ -50,7 +50,7 @@ class SyncTests(unittest.TestCase):
 
     def test_rules_ask_for_visuals(self):
         # chat thường chỉ hiển thị khối ```mermaid; thanh trượt/chart cần người học bật chế độ Visualize
-        for name in ("```mermaid", "Visualize", "chartjs", "tensor_explorer", "slider_plot", "trả lời trước",
+        for name in ("```mermaid", "Visualize", "chartjs", "tensor_explorer", "slider_plot", "trả lời trước", "classDef chg",
                      "không chờ"):  # exec + shape_trace tạm gỡ: flash-lite hay dừng ở câu "sẽ chạy" (2/5 lượt rỗng)
             self.assertIn(name, s.RULES)
         self.assertNotIn("geogebra", s.RULES)  # chưa cài trong DeepTutor này

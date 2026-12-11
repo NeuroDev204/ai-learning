@@ -23,6 +23,13 @@ def run_show(**kw):
 
 
 class ShapeTraceTests(unittest.TestCase):
+    def test_changed_steps_get_chg_class(self):
+        steps = [(1, "a", "A", (2, 3)), (2, "b", "B", (2, 3)), (3, "c", "C", (3, 2))]
+        out = st.to_mermaid(steps)
+        self.assertIn("classDef chg", out)
+        self.assertRegex(out, r"class s2 chg")
+        self.assertNotRegex(out, r"class [^\n]*s[01][^\n]* chg")
+
     def test_attention_shapes_in_order(self):
         steps, err = st.trace(code=ATTN)
         self.assertIsNone(err)

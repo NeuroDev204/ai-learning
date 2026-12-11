@@ -123,6 +123,15 @@ def to_mermaid(steps, error: str | None = None, limit: int = 40) -> str:
         out.append(f"  s{len(shown) - 1} --> more")
     if not steps:
         out.append('  none["Không có biến nào có shape (numpy) được tạo ra"]')
+    else:
+        # Tô cam bước có shape khác bước ngay trước: mắt thấy ngay chỗ shape đổi.
+        chg = [f"s{i}" for i in range(1, len(shown)) if shown[i][3] != shown[i - 1][3]]
+        base = [f"s{i}" for i in range(len(shown)) if f"s{i}" not in chg] + (["more"] if len(steps) > limit else [])
+        out += ["  classDef base fill:#fff,stroke:#cbd5e1,color:#0f172a",
+                "  classDef chg fill:#fff7ed,stroke:#ea580c,stroke-width:2px",
+                f"  class {','.join(base)} base"]
+        if chg:
+            out.append(f"  class {','.join(chg)} chg")
     out.append("```")
     if error:
         out.append(f"Lỗi: {error}")
