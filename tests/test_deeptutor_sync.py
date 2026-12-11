@@ -50,9 +50,10 @@ class SyncTests(unittest.TestCase):
 
     def test_rules_ask_for_visuals(self):
         # chat thường chỉ hiển thị khối ```mermaid; thanh trượt/chart cần người học bật chế độ Visualize
-        for name in ("```mermaid", "Visualize", "geogebra", "chartjs"):
+        for name in ("```mermaid", "Visualize", "chartjs", "tensor_explorer", "slider_plot", "trả lời trước"):
             self.assertIn(name, s.RULES)
-        self.assertLessEqual(len(s.RULES.splitlines()), 8)  # RULES vào mọi chat: không để phình
+        self.assertNotIn("geogebra", s.RULES)  # chưa cài trong DeepTutor này
+        self.assertLessEqual(len(s.RULES.splitlines()), 10)  # RULES vào mọi chat: không để phình
 
     def test_first_tick_ignores_old_messages_and_sets_journal(self):
         self.add("a", "user", "xong bài")
