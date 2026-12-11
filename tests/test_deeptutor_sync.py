@@ -48,6 +48,11 @@ class SyncTests(unittest.TestCase):
         for no in ("xong bài 2 chưa?", "chưa xong bài", "xong"):
             self.assertFalse(s.TRIGGER.match(no), no)
 
+    def test_rules_ask_for_visuals(self):
+        for name in ("visualize", "geogebra", "chartjs", "mermaid"):
+            self.assertIn(name, s.RULES)
+        self.assertLessEqual(len(s.RULES.splitlines()), 8)  # RULES vào mọi chat: không để phình
+
     def test_first_tick_ignores_old_messages_and_sets_journal(self):
         self.add("a", "user", "xong bài")
         self.assertEqual(self.tick(), "journal updated")
