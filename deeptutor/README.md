@@ -13,7 +13,7 @@ Mở http://127.0.0.1:3782 → **Settings → Providers**, thêm API key Gemini 
 
 ## 1b. Model và Knowledge Base (đã cài)
 
-- Chat dùng \`gemini-3.5-flash\` (flash-lite hay bỏ qua luật vẽ hình: bài 12 chỉ 1 sơ đồ/8 lượt), dự phòng \`gemini-3.5-flash-lite\` trong Settings → Models → fallbacks khi flash báo 429/503 ở gói miễn phí; \`gemini-2.5-flash\` trả lỗi 404 với tài khoản mới. Embedding dùng \`gemini-embedding-001\` với \`batch_size=1\` (bản \`gemini-embedding-2\` chỉ cho 1000 request/ngày ở gói miễn phí; bản 001 qua adapter OpenAI-compatible báo lỗi "indices" nếu gửi theo lô). Kiểm tra bằng: \`docker compose exec deeptutor python -m deeptutor_cli doctor --online\`.
+- Chat dùng \`gemini-3.5-flash-lite\` (\`gemini-3.5-flash\` hết hạn mức ngày rất nhanh ở gói miễn phí vì mỗi lượt chat gọi model nhiều lần). Hình tương tác tự gắn dưới bài giảng nhờ bản vá trong \`patches/\` (xem \`patches/README.md\`); \`gemini-2.5-flash\` trả lỗi 404 với tài khoản mới. Embedding dùng \`gemini-embedding-001\` với \`batch_size=1\` (bản \`gemini-embedding-2\` chỉ cho 1000 request/ngày ở gói miễn phí; bản 001 qua adapter OpenAI-compatible báo lỗi "indices" nếu gửi theo lô). Kiểm tra bằng: \`docker compose exec deeptutor python -m deeptutor_cli doctor --online\`.
 - Repo được mount **chỉ đọc** vào \`/app/curriculum\`, gồm \`upstream\`, \`lessons\` và \`PROGRESS.md\`.
 - Knowledge Base \`ai-learning\` (mặc định) gồm bài gốc phase 01, \`bai-giang\`/\`ghi-chu\`/\`on-tap\` của các bài đã học, và \`PROGRESS.md\`. Sang phase mới hoặc học thêm bài, nạp thêm bằng \`python -m deeptutor_cli kb add ai-learning ...\` (chạy trong container).
 - Bắt đầu chat: chọn KB \`ai-learning\`, rồi gõ "Đọc PROGRESS.md và ghi chú bài trước, dạy tiếp bài hiện tại bằng tiếng Việt".

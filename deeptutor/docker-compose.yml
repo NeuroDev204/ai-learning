@@ -11,6 +11,9 @@ services:
       - "127.0.0.1:3782:3782"
     volumes:
       - ./data:/app/data
+      # Bản vá ai-learning: chat tự gắn hình tương tác (xem patches/README.md).
+      - ./patches/chat_capability.py:/app/deeptutor/agents/chat/capability.py:ro
+      - ./patches/web/5454-746680216bf107de.js:/app/web/.next/static/chunks/5454-746680216bf107de.js:ro
       # Repo học (chỉ đọc) để nạp Knowledge Base: bài gốc, ghi chú, tiến độ.
       - ../upstream:/app/curriculum/upstream:ro
       - ../lessons:/app/curriculum/lessons:ro
