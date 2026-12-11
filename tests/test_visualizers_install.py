@@ -28,6 +28,20 @@ class BuildZipTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             vi.build_zip(self.src, Path(self.tmp.name) / "demo.zip")
 
+    def test_build_zip_inlines_local_assets(self):
+        # DeepTutor gửi asset với Cross-Origin-Resource-Policy: same-origin; iframe sandbox (origin rỗng) bị chặn tải file con.
+        self.files("visualizer.json")
+        (self.src / "s.css").write_text("body{color:red}")
+        (self.src / "a.js").write_text("var t='</script>';")
+        (self.src / "index.html").write_text('<link rel="stylesheet" href="s.css">\n<script src="a.js"></script>')
+        z = vi.build_zip(self.src, Path(self.tmp.name) / "demo.zip")
+        with zipfile.ZipFile(z) as f:
+            html = f.read("demo/index.html").decode()
+        self.assertIn("<style>body{color:red}</style>", html)
+        self.assertIn("<script>var t='<\\/script>';</script>", html)
+        self.assertNotIn('src="a.js"', html)
+        self.assertNotIn('href="s.css"', html)
+
     def test_real_packages_have_valid_manifest(self):
         root = Path(__file__).resolve().parent.parent / "deeptutor" / "visualizers"
         for d in sorted(p for p in root.iterdir() if p.is_dir()):

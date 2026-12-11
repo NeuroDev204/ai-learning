@@ -7,6 +7,7 @@ Chạy lại nhiều lần được: id đã cài thì gỡ rồi nhập bản m
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -27,13 +28,30 @@ def read_manifest(src: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def inline_assets(src: Path, html: str) -> str:
+    """Nhúng <link stylesheet> và <script src> cục bộ vào index.html.
+
+    DeepTutor trả asset kèm Cross-Origin-Resource-Policy: same-origin, còn iframe sandbox="allow-scripts"
+    có origin rỗng, nên trình duyệt chặn mọi file con; CSP của DeepTutor cho phép 'unsafe-inline'.
+    """
+    read = lambda m: (src / m.group(1)).read_text(encoding="utf-8")
+    html = re.sub(r'<link rel="stylesheet" href="([^":/]+)">',
+                  lambda m: "<style>" + read(m).replace("</style", "<\\/style") + "</style>", html)
+    return re.sub(r'<script src="([^":/]+)"></script>',
+                  lambda m: "<script>" + read(m).replace("</script", "<\\/script") + "</script>", html)
+
+
 def build_zip(src: Path, dest: Path) -> Path:
     if not (src / "visualizer.json").is_file():
         raise ValueError(f"{src} thiếu visualizer.json")
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(src.rglob("*")):
             if f.is_file() and not f.name.endswith(".test.js") and f.name not in SKIP:
-                z.write(f, f"{src.name}/{f.relative_to(src).as_posix()}")
+                name = f"{src.name}/{f.relative_to(src).as_posix()}"
+                if f.name == "index.html":
+                    z.writestr(name, inline_assets(src, f.read_text(encoding="utf-8")))
+                else:
+                    z.write(f, name)
     return dest
 
 
