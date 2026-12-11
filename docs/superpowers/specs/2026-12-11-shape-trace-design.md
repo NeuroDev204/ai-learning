@@ -2,6 +2,7 @@
 
 ## Ý định
 Người học muốn khi gia sư giảng code thì **tự động** thấy code chạy ra sao, ngay trong chat, không phải chuyển chế độ.
+**Người học không phải hỏi:** hình tự xuất hiện khi gia sư đang giảng theo trình tự bài (người học chỉ nói "tiếp", "ok"...). Lý thuyết cũng vậy: mỗi khái niệm mới tự có ví dụ đời thường + một hình.
 Bước 1 (tài liệu này): shape của tensor sau mỗi dòng, số liệu lấy từ chạy thật.
 Bước 2 (sau): xem từng dòng + giá trị biến, bấm "Tiếp" — thiết kế riêng, có thể là trang riêng vì chat không có nút bấm.
 
@@ -9,7 +10,7 @@ Bước 2 (sau): xem từng dòng + giá trị biến, bấm "Tiếp" — thiế
 - Mục tiêu: gia sư giảng code numpy thì tự chạy code, vẽ sơ đồ mermaid các bước shape ngay trong câu trả lời.
 - Chạy được cả code gốc của bài (`/app/curriculum/upstream/...`) lẫn code người học dán vào chat.
 - Không làm: bấm từng bước, giá trị từng biến (bước 2); PyTorch (chưa cài trong container — tracer vẫn nhận mọi object có `.shape`).
-- Phản mục tiêu: shape bịa (không chạy thật); output dài làm loãng câu trả lời; tracer in ra đường dẫn máy hoặc dữ liệu riêng.
+- Phản mục tiêu: người học phải tự yêu cầu mới có hình; shape bịa (không chạy thật); output dài làm loãng câu trả lời; tracer in ra đường dẫn máy hoặc dữ liệu riêng.
 
 ## Ràng buộc (đã kiểm tra)
 - Chat DeepTutor chỉ vẽ inline ` ```mermaid `, ` ```flow `, ` ```seq `, ` ```ggbscript `; không gọi được visualizer.
@@ -31,9 +32,11 @@ Bước 2 (sau): xem từng dòng + giá trị biến, bấm "Tiếp" — thiế
    Dùng trong `exec`: `import sys; sys.path.insert(0, "/app/curriculum/tools"); from shape_trace import show; show(path=".../tensors.py", func="demo_attention_einsum")`.
 3. Cách bắt shape: `sys.settrace`, chỉ frame thuộc file/code đang xét; sau mỗi dòng so biến cục bộ, ghi biến **mới hoặc đổi shape** nếu có `.shape` là tuple số nguyên. Stdout của code bị nuốt (chỉ giữ output của tracer). `func` chỉ định thì chỉ chạy hàm đó sau khi nạp module; không chỉ định thì chạy cả file như `__main__`.
 4. Giới hạn: tối đa `limit` bước (ghi "… còn N bước"), nhãn được thoát ký tự cho mermaid (`"` → `#quot;`), đường dẫn file không xuất hiện trong output.
-5. `RULES` (sửa dòng "Khi khái niệm cần hình"): code numpy → gọi `exec` với đúng câu lệnh trên rồi chép nguyên khối mermaid, kèm một câu nói shape đổi ở đâu.
+5. `RULES` (sửa dòng "Khi khái niệm cần hình", viết thành việc **chủ động**, không chờ người học hỏi):
+   - mỗi khái niệm mới: ví dụ đời thường + một hình (mermaid; hàm có tham số thì ` ```ggbscript ` nếu GeoGebra hiện được — kiểm tra một lần trong UI);
+   - mỗi khi câu trả lời có code numpy (code của bài hoặc người học dán): **trước khi** giải thích, gọi `exec` với đúng câu lệnh trên rồi chép nguyên khối mermaid, kèm một câu nói shape đổi ở đâu.
 6. Test: `tests/test_shape_trace.py` — attention mini (shape `(2,8,64)` → `(2,4,8,16)` → `(2,4,8,8)`), hàm chỉ định, code chuỗi, lỗi code, giới hạn bước, thoát nhãn; `test_rules_ask_for_visuals` thêm `shape_trace`.
-7. Kiểm tra thật: `deeptutor_cli run chat` hỏi về `demo_attention_einsum` bài 12 → có gọi `exec`, câu trả lời có mermaid chứa `(2, 4, 8, 8)`.
+7. Kiểm tra thật bằng câu **không nhắc tới hình**: `deeptutor_cli run chat` với "tiếp tục bài 12, phần attention bằng einsum" → có gọi `exec`, câu trả lời có mermaid chứa `(2, 4, 8, 8)`. Thử 3 lần; dưới 2/3 lần tự gọi thì báo người học (flash-lite có thể không đủ chủ động).
 
 ## Để người làm tự quyết
 Kiểu hình nút mermaid, cách rút gọn dòng code, tên biến tạm bị bỏ qua (`_`, biến lặp).
