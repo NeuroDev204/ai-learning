@@ -42,9 +42,22 @@ class BuildZipTests(unittest.TestCase):
         self.assertNotIn('src="a.js"', html)
         self.assertNotIn('href="s.css"', html)
 
+    def test_inline_assets_reads_shared(self):
+        shared = Path(self.tmp.name) / "_shared"
+        shared.mkdir()
+        (shared / "p.js").write_text("var P=1;")
+        html = vi.inline_assets(self.src, '<script src="../_shared/p.js"></script>')
+        self.assertIn("<script>var P=1;</script>", html)
+
+    def test_inline_assets_refuses_escape(self):
+        with self.assertRaises(ValueError):
+            vi.inline_assets(self.src, '<script src="../../secret.js"></script>')
+        with self.assertRaises(ValueError):
+            vi.inline_assets(self.src, '<script src="../other/a.js"></script>')
+
     def test_real_packages_have_valid_manifest(self):
         root = Path(__file__).resolve().parent.parent / "deeptutor" / "visualizers"
-        for d in sorted(p for p in root.iterdir() if p.is_dir()):
+        for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")):
             m = vi.read_manifest(d)
             self.assertEqual(m["id"], d.name)
             self.assertEqual(m["render_target"], "iframe")

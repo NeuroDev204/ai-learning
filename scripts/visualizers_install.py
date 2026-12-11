@@ -34,10 +34,18 @@ def inline_assets(src: Path, html: str) -> str:
     DeepTutor trả asset kèm Cross-Origin-Resource-Policy: same-origin, còn iframe sandbox="allow-scripts"
     có origin rỗng, nên trình duyệt chặn mọi file con; CSP của DeepTutor cho phép 'unsafe-inline'.
     """
-    read = lambda m: (src / m.group(1)).read_text(encoding="utf-8")
-    html = re.sub(r'<link rel="stylesheet" href="([^":/]+)">',
+    shared = (src.parent / "_shared").resolve()
+
+    def read(m: re.Match) -> str:
+        # Chỉ file của chính visualizer hoặc ../_shared/<tên>; không cho thoát ra ngoài.
+        f = (src / m.group(1)).resolve()
+        if f.parent not in (src.resolve(), shared):
+            raise ValueError(f"Không nhúng được {m.group(1)!r}: chỉ cho file cùng thư mục hoặc ../_shared/")
+        return f.read_text(encoding="utf-8")
+
+    html = re.sub(r'<link rel="stylesheet" href="([^":]+)">',
                   lambda m: "<style>" + read(m).replace("</style", "<\\/style") + "</style>", html)
-    return re.sub(r'<script src="([^":/]+)"></script>',
+    return re.sub(r'<script src="([^":]+)"></script>',
                   lambda m: "<script>" + read(m).replace("</script", "<\\/script") + "</script>", html)
 
 
@@ -77,7 +85,7 @@ def install(vid: str) -> None:
 
 
 def main(ids: list[str]) -> None:
-    for vid in ids or sorted(p.name for p in SRC.iterdir() if p.is_dir()):
+    for vid in ids or sorted(p.name for p in SRC.iterdir() if p.is_dir() and not p.name.startswith("_")):
         install(vid)
 
 

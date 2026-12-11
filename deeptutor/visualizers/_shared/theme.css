@@ -1,0 +1,32 @@
+/* Bảng màu + kiểu chung (phong cách v2 tối giản). Màu chỉ ở con số; cam = chỗ đổi / đang chọn. */
+:root {
+  --c-batch: #64748b;
+  --c-seq: #2563eb;
+  --c-head: #7c3aed;
+  --c-d: #16a34a;
+  --c-chg: #ea580c;
+  --c-chg-bg: #fff7ed;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --line: #e2e8f0;
+  --soft: #f1f5f9;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.c-batch { color: var(--c-batch); }
+.c-seq { color: var(--c-seq); }
+.c-head { color: var(--c-head); }
+.c-d { color: var(--c-d); }
+.c-chg { color: var(--c-chg); }
+.num { font-family: var(--mono); font-weight: 600; }
+.link { background: none; border: 0; padding: 0; margin-right: 14px; font: inherit; font-size: 13px; color: var(--c-seq); text-decoration: underline; cursor: pointer; }
+.link:focus-visible, .player:focus-visible, .player button:focus-visible { outline: 2px solid var(--c-seq); outline-offset: 2px; }
+
+.player { display: flex; align-items: center; gap: 6px; margin: 12px 0; flex-wrap: wrap; border-radius: 8px; }
+.player button { min-width: 34px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; cursor: pointer; }
+.player button:hover { background: var(--soft); }
+.player-bar { flex: 1 1 80px; min-width: 60px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.player-bar span { display: block; height: 100%; background: var(--c-seq); transition: width .2s; }
+.player-label { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 72px; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .player-bar span { transition: none; } }
