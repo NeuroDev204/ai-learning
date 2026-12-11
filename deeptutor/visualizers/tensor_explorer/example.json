@@ -1,0 +1,6 @@
+{
+  "shape": [2, 3, 4],
+  "title": "Tensor 2×3×4",
+  "highlight": [1, 2, 3],
+  "caption": "Bấm một ô để xem nó nằm ở vị trí nào trong bộ nhớ: offset = i×12 + j×4 + k×1."
+}
