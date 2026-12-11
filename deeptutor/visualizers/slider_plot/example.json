@@ -1,0 +1,13 @@
+{
+  "title": "Sigmoid có tham số",
+  "expr": "sigmoid(a*x+b)",
+  "params": [
+    {"name": "a", "label": "độ dốc a", "min": 0.1, "max": 5, "step": 0.1, "value": 1},
+    {"name": "b", "label": "dịch ngang b", "min": -5, "max": 5, "step": 0.1, "value": 0}
+  ],
+  "x_range": [-8, 8],
+  "y_range": [-0.1, 1.1],
+  "compare_expr": "a*sigmoid(a*x+b)*(1-sigmoid(a*x+b))",
+  "compare_label": "đạo hàm",
+  "caption": "Kéo a để thấy sigmoid dốc hơn và đạo hàm nhọn hơn; kéo b để dịch đường cong sang trái/phải."
+}

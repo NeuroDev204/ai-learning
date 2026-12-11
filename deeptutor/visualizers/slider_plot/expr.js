@@ -93,6 +93,7 @@
         if (has(vars, n)) return (s) => (has(s, n) ? Number(s[n]) : NaN);
         throw new Error(`Tên lạ "${n}". Chỉ dùng: x, tham số đã khai báo, hằng pi/e, hàm ${Object.keys(FUNCS).join(", ")}.`);
       }
+      if (tok.t === "*") throw new Error(`Thừa dấu "*" ở vị trí ${i + 1} (lũy thừa viết x^2, không viết x**2).`);
       throw new Error(`Không đọc được "${tok.t}" ở vị trí ${i + 1}.`);
     }
 

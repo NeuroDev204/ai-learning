@@ -33,6 +33,11 @@ test("biểu thức sai hoặc tên lạ bị từ chối bằng lỗi tiếng V
   }
 });
 
+test("lỗi hay gặp của model có gợi ý cách viết đúng", () => {
+  assert.throws(() => compile("x**2", ["x"]), /x\^2/);
+  assert.throws(() => compile("2x", ["x"]), /2\*x/);
+});
+
 test("biến không truyền giá trị thì ra NaN, không dùng giá trị lạ", () => {
   assert.ok(Number.isNaN(at("a+1", ["a"], {})));
 });
