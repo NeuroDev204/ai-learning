@@ -1,0 +1,15 @@
+/* Màu chung trong ../_shared/theme.css (được inline trước file này); màu của hình nằm trong SVG (flow.js). */
+:root { --err: #f28b82; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; background: var(--bg); overflow-x: hidden; }
+h1 { font-size: 17px; font-weight: 650; margin: 0 0 2px; }
+.caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.flow svg { display: block; margin: 0 auto; height: auto; }
+.note { margin: 8px 0 0; min-height: 2.9em; font-size: 14px; font-weight: 500; color: var(--ink); }
+.error { color: var(--err); border: 1px solid var(--err); border-radius: 8px; padding: 10px; }
+/* Hình dựng lại mỗi bước nên chỉ nút/cạnh mới (class .anim-in thêm bằng JS) chạy hiệu ứng. */
+.node.anim-in { transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.34,1.56,.64,1); }
+.edge.anim-in { animation: draw .8s cubic-bezier(.65,0,.35,1); }
+@keyframes pop { from { opacity: .2; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .node.anim-in, .edge.anim-in { animation: none; } }

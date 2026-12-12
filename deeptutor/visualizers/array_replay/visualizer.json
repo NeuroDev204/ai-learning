@@ -1,0 +1,113 @@
+{
+  "id": "array_replay",
+  "version": "1.0.0",
+  "display_name": "Array replay",
+  "description": "Replay an algorithm that runs on an array as animated bars: index pointers (i, j, lo, hi…) slide under the bars and bars slide to their new slots on each swap (e.g. bubble/selection/insertion sort, two pointers, binary search, reversing an array). Use when a lesson section explains an algorithm over a list or array.",
+  "author": "ai-learning",
+  "subjects": [
+    "algorithms",
+    "computer science",
+    "machine learning"
+  ],
+  "intents": [
+    "explain",
+    "explore"
+  ],
+  "render_target": "iframe",
+  "renderer_entry": "index.html",
+  "payload_format": "application/json",
+  "payload_kind": "json",
+  "payload_schema": {
+    "type": "object",
+    "required": [
+      "array",
+      "steps",
+      "caption"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "array": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 12,
+        "items": {
+          "type": "number"
+        }
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "required": [
+            "note"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pointers": {
+              "type": "object",
+              "maxProperties": 4,
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              }
+            },
+            "compare": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              }
+            },
+            "swap": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              }
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "done": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 11
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        }
+      },
+      "caption": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    }
+  },
+  "prompt": "Trả về JSON mô tả một thuật toán chạy trên một mảng số, để người học xem các cột tự di chuyển từng bước. Bắt buộc: \"array\" (2–12 số: mảng ban đầu, lấy đúng ví dụ trong đoạn bài giảng; nếu đoạn không có mảng ví dụ thì tự chọn 5–7 số nguyên nhỏ khác nhau), \"steps\" (1–40 bước theo đúng thứ tự thuật toán chạy; mỗi bước làm đúng MỘT việc), \"caption\" (một câu tiếng Việt tóm ý). Tuỳ chọn \"title\". Mỗi bước có \"note\" (đúng một câu tiếng Việt ≤ 160 ký tự: bước này làm gì, kèm số cụ thể) và tuỳ chọn: \"pointers\" là {tên biến: chỉ số ô} cho các biến chỉ số của thuật toán như i, j, min, lo, hi, mid (ghi lại TẤT CẢ con trỏ đang dùng ở mỗi bước; con trỏ sẽ trượt tới ô mới); \"compare\" là [a, b] hai ô đang được so sánh; \"swap\" là [a, b] hai ô đổi chỗ cho nhau ở bước này (hai cột sẽ trượt đổi chỗ); \"set\" là {\"chỉ số ô\": giá trị mới} khi thuật toán ghi đè giá trị (ví dụ dịch phần tử trong insertion sort, cộng dồn); \"done\" là danh sách ô đã ở đúng vị trí cuối cùng (tô xanh). Chỉ số ô tính từ 0 theo VỊ TRÍ hiện tại trong mảng, không theo giá trị. Quy tắc: tự chạy thuật toán trong đầu từng bước trên đúng mảng \"array\" và ghi đúng thứ tự so sánh/hoán đổi như code trong đoạn; bước so sánh và bước hoán đổi là hai bước riêng; sau bước cuối mảng phải ở đúng trạng thái kết quả của thuật toán. Nếu mảng dài khiến quá 40 bước thì dùng mảng ngắn hơn (4–5 số). Mọi chữ bằng tiếng Việt. Ngoài các khoá trên thì không thêm khoá khác. Ví dụ mẫu bên dưới chỉ để học cấu trúc JSON: không dùng số hay ví dụ của nó.\nVí dụ đầy đủ (đảo ngược mảng [4, 9, 1, 7] bằng hai con trỏ): {\"title\": \"Đảo ngược mảng bằng hai con trỏ\", \"array\": [4, 9, 1, 7], \"steps\": [{\"pointers\": {\"i\": 0, \"j\": 3}, \"compare\": [0, 3], \"note\": \"Đặt i ở đầu (ô 0) và j ở cuối (ô 3).\"}, {\"pointers\": {\"i\": 0, \"j\": 3}, \"swap\": [0, 3], \"done\": [0, 3], \"note\": \"Đổi chỗ ô 0 và ô 3: mảng thành [7, 9, 1, 4].\"}, {\"pointers\": {\"i\": 1, \"j\": 2}, \"compare\": [1, 2], \"note\": \"Tăng i lên 1, giảm j xuống 2; i vẫn nhỏ hơn j nên làm tiếp.\"}, {\"pointers\": {\"i\": 1, \"j\": 2}, \"swap\": [1, 2], \"done\": [1, 2], \"note\": \"Đổi chỗ ô 1 và ô 2: mảng thành [7, 1, 9, 4]; i gặp j, xong.\"}], \"caption\": \"Hai con trỏ đi từ hai đầu vào giữa, mỗi lần đổi chỗ một cặp, nên mảng được đảo ngược tại chỗ.\"}",
+  "priority": 60
+}

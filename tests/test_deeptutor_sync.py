@@ -1,4 +1,4 @@
-import json, sqlite3, sys, tempfile, unittest
+import json, shutil, sqlite3, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import deeptutor_sync as s
@@ -9,6 +9,10 @@ def make_db(p: Path):
     c = sqlite3.connect(p)
     c.execute("create table sessions (id text, title text, deleted_at real)")
     c.execute("create table messages (id integer primary key, session_id text, role text, content text)")
+    c.execute("create table turns (id text primary key, session_id text, capability text, status text,"
+              " created_at real, assistant_message_id integer)")
+    c.execute("create table turn_events (id integer primary key autoincrement, turn_id text, seq integer, type text,"
+              " source text, stage text, content text, metadata_json text, timestamp real, created_at real)")
     c.commit()
     return c
 
@@ -50,9 +54,12 @@ class SyncTests(unittest.TestCase):
 
     def test_rules_ask_for_visuals(self):
         # chat thường chỉ hiển thị khối ```mermaid; thanh trượt/chart cần người học bật chế độ Visualize
-        for name in ("```mermaid", "Visualize", "tensor_explorer", "slider_plot", "trả lời trước", "classDef chg",
-                     "không chờ", "MỖI câu trả lời", "submit_visualization", "không bảo người học chuyển chế độ Visualize"):  # exec + shape_trace tạm gỡ: flash-lite hay dừng ở câu "sẽ chạy" (2/5 lượt rỗng)
+        for name in ("## <tên khái niệm>", "flow_replay", "tensor_explorer", "slider_plot", "trả lời trước",
+                     "submit_visualization", "không bảo người học chuyển chế độ Visualize",
+                     "ví dụ đời thường nằm trong chính mục đó, không tách thành mục riêng"):
             self.assertIn(name, s.RULES)
+        for name in ("classDef", "MỖI câu trả lời"):
+            self.assertNotIn(name, s.RULES)
         self.assertNotIn("geogebra", s.RULES)  # chưa cài trong DeepTutor này
         self.assertLessEqual(len(s.RULES.splitlines()), 10)  # RULES vào mọi chat: không để phình
 
@@ -83,6 +90,25 @@ class SyncTests(unittest.TestCase):
         self.assertTrue(j["mission"]["topic"].endswith("00-a/02-y"))
         self.assertIn("Xong phần X", j["last_session"]["summary"])
         self.assertEqual(self.tick(), "idle")  # không xử lý lại
+
+    @unittest.skipUnless(shutil.which("node"), "cần node")
+    def test_xong_bai_embeds_flow_figures(self):
+        self.tick()
+        self.add("a", "user", "dạy mình bài 1")
+        self.add("a", "assistant", "đây là bài 1")
+        ex = (Path(__file__).resolve().parent.parent / "deeptutor/visualizers/flow_replay/example.json").read_text()
+        env = {"visualizations": [{"render_type": "flow_replay", "payload": {"data": json.loads(ex)}}]}
+        self.db.execute("insert into turns values ('t','a','chat','completed',1,2)")
+        self.db.execute("insert into turn_events (turn_id,seq,type,metadata_json,timestamp,created_at)"
+                        " values ('t',0,'result',?,0,0)", (json.dumps(env),))
+        self.add("a", "user", "xong bài")
+        prompts = []
+        def fake(prompt, key, model):
+            prompts.append(prompt)
+            return self.fake(prompt, key, model)
+        s.tick(self.root, self.data, call=fake, do_publish=lambda r, j: None)
+        self.assertIn("hinh/flow-1.svg", prompts[0])
+        self.assertTrue((self.root / "lessons" / "00-a/01-x" / "hinh" / "flow-1.svg").read_text().startswith("<svg"))
 
     def test_imported_sessions_ignored(self):
         self.tick()

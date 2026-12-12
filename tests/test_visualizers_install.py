@@ -18,7 +18,7 @@ class BuildZipTests(unittest.TestCase):
             (self.src / n).write_text("x")
 
     def test_build_zip_excludes_tests(self):
-        self.files("visualizer.json", "index.html", "renderer.js", "a.test.js", "example.json")
+        self.files("visualizer.json", "index.html", "renderer.js", "a.test.js", "example.json", "export-svg.js")
         z = vi.build_zip(self.src, Path(self.tmp.name) / "demo.zip")
         with zipfile.ZipFile(z) as f:
             self.assertEqual(sorted(f.namelist()), ["demo/index.html", "demo/renderer.js", "demo/visualizer.json"])

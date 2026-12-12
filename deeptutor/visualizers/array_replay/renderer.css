@@ -1,0 +1,28 @@
+/* Màu chung trong ../_shared/theme.css (được inline trước file này). */
+:root { --err: #f28b82; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; background: var(--bg); overflow-x: hidden; }
+h1 { font-size: 17px; font-weight: 650; margin: 0 0 2px; }
+.caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.note { margin: 8px 0 0; min-height: 2.9em; font-size: 14px; font-weight: 500; color: var(--ink); }
+.error { color: var(--err); border: 1px solid var(--err); border-radius: 8px; padding: 10px; }
+.arr { max-width: 720px; margin: 0 auto; }
+.stage { position: relative; height: 250px; }
+/* Cột trượt ngang sang ô mới (transform) và đổi chiều cao khi giá trị bị ghi đè. */
+.col { position: absolute; left: 0; bottom: 0; height: 100%; padding: 0 5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; transition: transform .6s cubic-bezier(.65,0,.35,1); }
+.col .val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 5px; transition: color .2s; }
+.col .bar { width: 100%; max-width: 68px; border-radius: 10px 10px 3px 3px; background: linear-gradient(180deg, var(--c-seq), #4c79c9); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); transition: height .45s cubic-bezier(.65,0,.35,1), box-shadow .2s; }
+.col.cmp .bar, .col.chg .bar { background: linear-gradient(180deg, #ffbe85, var(--c-chg)); box-shadow: 0 0 18px rgba(255,159,90,.45); }
+.col.cmp .val, .col.chg .val, .col.swp .val { color: var(--c-chg); }
+.col.swp { z-index: 1; }
+.col.swp .bar { background: linear-gradient(180deg, #ffbe85, var(--c-chg)); box-shadow: 0 0 22px rgba(255,159,90,.6); }
+/* Cột đổi chỗ được nhấc lên rồi hạ xuống trong lúc trượt ngang. */
+.col.swp .bar, .col.swp .val { animation: lift .6s cubic-bezier(.65,0,.35,1); }
+@keyframes lift { 0%, 100% { transform: none; } 45% { transform: translateY(-26px); } }
+.col.done .bar { background: linear-gradient(180deg, #9be8bb, var(--c-d)); }
+.slots { display: flex; border-top: 1px solid var(--line); }
+.slots span { flex: 1 1 0; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 4px; }
+.ptrs { position: relative; }
+.ptr { position: absolute; left: 0; top: 0; text-align: center; font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--c-chg); transition: transform .5s cubic-bezier(.34,1.4,.64,1), opacity .2s; }
+.ptr.off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .col, .col .bar, .ptr { transition: none; } .col.swp .bar, .col.swp .val { animation: none; } }

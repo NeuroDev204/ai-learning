@@ -1,18 +1,18 @@
 """Agentic chat capability — bản vá ai-learning (thay agents/chat/capability.py của DeepTutor 1.7.5).
 
-Chat chạy y như bản gốc. Sau đó, nếu câu trả lời là bài giảng về tensor/shape hoặc hàm có tham số,
-chạy thêm một bước Visualize (đúng đường VisualizationLoopCapability của DeepTutor) và gắn hình vào
-result của lượt chat, để người học thấy hình tương tác ngay dưới bài giảng mà không phải đổi chế độ.
+Chat chạy y như bản gốc. Sau đó, nếu câu trả lời là bài giảng dài, chạy thêm
+một bước Visualize cho mỗi mục khái niệm (tối đa MAX_VISUALS, xem chat_visuals.py;
+đúng đường VisualizationLoopCapability của DeepTutor) và gắn các hình vào result của lượt chat, để người học thấy hình tương tác ngay dưới bài giảng mà không phải đổi chế độ.
 Giao diện cần bản vá chunk 5454 (scripts/deeptutor_patch_web.py) để hiện cả lời giảng lẫn hình.
 """
 
 from __future__ import annotations
 
 import logging
-import re
 
 from deeptutor.agents._shared.capability_result import emit_capability_result
 from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
+from deeptutor.agents.chat.chat_visuals import attach_all, plan_visuals
 from deeptutor.agents.visualize.capability import _VISUALIZE_SAFE_BUILTINS
 from deeptutor.core.capability_protocol import TurnCapability
 from deeptutor.core.context import UnifiedContext
@@ -27,24 +27,9 @@ from deeptutor.visualizers.registry import get_visualizer_registry
 
 logger = logging.getLogger(__name__)
 
-TENSOR = re.compile(r"tensor|shape|reshape|transpose|stride|broadcast|ma trận|matrix", re.I)
-FUNCTION = re.compile(r"sigmoid|learning rate|gradient|đạo hàm|tham số|hàm số|softmax|relu", re.I)
-MIN_LESSON_CHARS = 600  # ngắn hơn là câu đáp/chấm câu ôn, không cần hình
 
-
-def pick_visualizer(answer: str, question: str) -> str | None:
-    """tensor_explorer / slider_plot cho bài giảng hợp; None nếu không cần hình."""
-    if len(answer) < MIN_LESSON_CHARS:
-        return None
-    text = answer + " " + question
-    tensor, function = len(TENSOR.findall(text)), len(FUNCTION.findall(text))
-    if not tensor and not function:
-        return None
-    return "tensor_explorer" if tensor >= function else "slider_plot"
-
-
-async def attach_visualization(context: UnifiedContext, stream: StreamBus, answer: str, vid: str):
-    """Chạy một bước Visualize trên chính ngữ cảnh lượt chat; trả envelope hoặc None."""
+async def attach_visualization(context: UnifiedContext, stream: StreamBus, section: str, vid: str):
+    """Chạy một bước Visualize cho một mục khái niệm trên chính ngữ cảnh lượt chat; trả envelope hoặc None."""
     if get_visualizer_registry().get(vid) is None:
         return None
     saved = (context.user_message, context.allowed_builtin_tools)
@@ -52,9 +37,17 @@ async def attach_visualization(context: UnifiedContext, stream: StreamBus, answe
     context.metadata[REQUESTED_VISUALIZER_KEY] = vid
     context.metadata.pop(VISUALIZATION_RESULT_KEY, None)
     context.user_message = (
-        f"Tạo một hình {vid} minh họa đúng ví dụ chính trong bài giảng dưới đây (cùng shape/biểu thức, "
-        f"cùng tham số), caption tiếng Việt ngắn.\n\n--- BÀI GIẢNG ---\n{answer[:6000]}"
+        f"Tạo một hình {vid} minh họa đúng khái niệm trong đoạn bài giảng dưới đây; "
+        "mọi số lấy từ đoạn này; mọi chữ trong hình (title, label, note, caption) bằng tiếng Việt. "
+        "Không dùng số hay ví dụ của ví dụ mẫu trong hướng dẫn; chỉ dùng số trong đoạn bài giảng. "
+        f"Gọi submit_visualization đúng một lần với đủ các tham số: visualizer, payload, title, description, alt_text.\n\n--- ĐOẠN ---\n{section[:6000]}"
     )
+    if vid == "flow_replay" and "```" in section:
+        # Đoạn có code/thuật toán: hình là lần chạy từng dòng trên ví dụ số của đoạn.
+        context.user_message = (
+            "Đoạn này có thuật toán hoặc code: vẽ lần chạy thuật toán từng bước với số cụ thể của ví dụ trong đoạn "
+            "(mỗi bước một phép tính, hiện giá trị biến sau phép tính). " + context.user_message
+        )
     allowed = saved[1]
     context.allowed_builtin_tools = (
         list(_VISUALIZE_SAFE_BUILTINS) if allowed is None
@@ -83,12 +76,23 @@ class ChatCapability(TurnCapability):
     async def run(self, context: UnifiedContext, stream: StreamBus) -> None:
         pipeline = AgenticChatPipeline(language=context.language, emit_result=False)
         payload = dict(await pipeline.run(context, stream) or {})
-        vid = pick_visualizer(str(payload.get("response") or ""), context.user_message or "")
-        if vid:
-            envelope = await attach_visualization(context, stream, str(payload["response"]), vid)
-            if envelope:
-                # Giao diện vẽ hình từ result có render_type/renderer; response vẫn là lời giảng.
-                payload = {**envelope, **payload}
+        # Mỗi lượt Visualize ghi đè model_turn/provider_response_state của lượt chat; lưu rồi trả lại để
+        # chat_history.db giữ đúng lịch sử mô hình của lượt chat (executor đọc hai giá trị này sau run()).
+        turn = context.runtime.model_turn
+        response_state = context.runtime.provider_response_state
+        envs = []
+        try:
+            envs = await attach_all(
+                plan_visuals(str(payload.get("response") or "")),
+                lambda section, vid: attach_visualization(context, stream, section, vid),
+            )
+        finally:
+            context.runtime.model_turn = turn
+            context.runtime.provider_response_state = response_state
+            context.metadata.pop(VISUALIZATION_RESULT_KEY, None)
+        if envs:
+            # Giao diện vẽ hình từ result có render_type/renderer; response vẫn là lời giảng.
+            payload = {**envs[0], **payload, "visualizations": envs}
         await emit_capability_result(
             stream, payload, source=getattr(pipeline, "event_source", "chat"), usage=pipeline.usage
         )

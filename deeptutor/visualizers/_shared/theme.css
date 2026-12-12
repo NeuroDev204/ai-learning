@@ -4,11 +4,11 @@
   color-scheme: dark;
   --bg: #242220;
   --c-batch: #a8a29e;
-  --c-seq: #8fb3e0;
-  --c-head: #b9a3e3;
-  --c-d: #9cc995;
-  --c-chg: #e9a06b;
-  --c-chg-bg: rgba(233, 160, 107, .14);
+  --c-seq: #7fb2ff;
+  --c-head: #b99bff;
+  --c-d: #6fd39a;
+  --c-chg: #ff9f5a;
+  --c-chg-bg: rgba(255, 159, 90, .18);
   --ink: #e8e4de;
   --muted: #9b9590;
   --faint: #7a746f;
@@ -26,10 +26,25 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var
 .link { background: none; border: 0; padding: 0; margin-right: 14px; font: inherit; font-size: 13px; color: var(--c-seq); text-decoration: underline; cursor: pointer; }
 .link:focus-visible, .player:focus-visible, .player button:focus-visible { outline: 2px solid var(--c-seq); outline-offset: 2px; }
 
-.player { display: flex; align-items: center; gap: 6px; margin: 12px 0; flex-wrap: wrap; border-radius: 8px; }
-.player button { min-width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 14px; cursor: pointer; }
+/* Thanh điều khiển: nút tròn, nút chạy nổi bật, thanh tiến độ dày có màu chuyển. */
+.player { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 8px 10px; flex-wrap: wrap; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+.player button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 14px; cursor: pointer; transition: background .15s, transform .1s; }
 .player button:hover { background: var(--line); }
-.player-bar { flex: 1 1 80px; min-width: 60px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.player-bar span { display: block; height: 100%; background: var(--c-seq); transition: width .2s; }
-.player-label { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 72px; text-align: right; }
+.player button:active { transform: scale(.92); }
+.player button:nth-child(3) { width: 40px; height: 40px; font-size: 16px; border-color: transparent; background: var(--c-chg); color: #1d1b19; }
+.player button:nth-child(3):hover { background: #ffb779; }
+.player-bar { flex: 1 1 100px; min-width: 60px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.player-bar span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--c-seq), var(--c-chg)); transition: width .35s cubic-bezier(.65,0,.35,1); }
+.player-label { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 72px; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .player-bar span { transition: none; } }
+
+html body { padding: 6px; }
+/* Một thẻ thống nhất cho mọi hình: tiêu đề, hình, chú thích, thanh nút. */
+#root { max-width: 980px; margin: 0 auto; padding: 18px 20px 14px; border-radius: 16px; border: 1px solid var(--line);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(127,178,255,.07), transparent 55%), linear-gradient(180deg, #2a2725, var(--bg)); }
+#root > h1 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 4px; }
+#root > .caption { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+#root > .note { font-size: 15.5px; line-height: 1.5; font-weight: 500; color: var(--ink); margin: 12px 0 0; min-height: 3em;
+  padding: 8px 12px; border-left: 3px solid var(--c-chg); border-radius: 0 8px 8px 0; background: var(--c-chg-bg); animation: note-in .35s ease; }
+@keyframes note-in { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #root > .note { animation: none; } }

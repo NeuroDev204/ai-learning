@@ -15,10 +15,12 @@ CONTENT = ("(0,r.jsx)(L.default,{content:e.content,language:_,messageId:e.id,isS
            "readingMaterialId:b,readingMaterialRevision:k,events:v})")
 EDITS = [
     ('N=(0,i.useMemo)(()=>"visualize"===e.capability&&w?(0,et.Pz)(w.metadata):null',
-     'N=(0,i.useMemo)(()=>("visualize"===e.capability||"chat"===e.capability)&&w?(0,et.Pz)(w.metadata):null'),
+     'N=(0,i.useMemo)(()=>(!e.capability||"visualize"===e.capability||"chat"===e.capability)&&w?(0,et.Pz)(w.metadata):null'),
     (':N?(0,r.jsx)(eQ,{result:N}):',
      ':N?(0,r.jsxs)(r.Fragment,{children:["visualize"!==e.capability&&e.content?' + CONTENT
-     + ':null,(0,r.jsx)(eQ,{result:N})]}):'),
+     + ':null,...(Array.isArray(w?.metadata?.visualizations)&&w.metadata.visualizations.length'
+     + '?w.metadata.visualizations.map((v,n)=>{let x=(0,et.Pz)(v);return x?(0,r.jsx)(eQ,{result:x},"v"+n):null})'
+     + ':[(0,r.jsx)(eQ,{result:N},"v0")])]}):'),
 ]
 
 

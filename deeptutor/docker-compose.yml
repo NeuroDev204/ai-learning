@@ -13,7 +13,10 @@ services:
       - ./data:/app/data
       # Bản vá ai-learning: chat tự gắn hình tương tác (xem patches/README.md).
       - ./patches/chat_capability.py:/app/deeptutor/agents/chat/capability.py:ro
+      - ./patches/chat_visuals.py:/app/deeptutor/agents/chat/chat_visuals.py:ro
       - ./patches/web/5454-746680216bf107de.js:/app/web/.next/static/chunks/5454-746680216bf107de.js:ro
+      - ./patches/provider_runtime.py:/app/deeptutor/services/config/provider_runtime.py:ro
+      - ./patches/visualize_tool.py:/app/deeptutor/visualizers/tool.py:ro
       # Repo học (chỉ đọc) để nạp Knowledge Base: bài gốc, ghi chú, tiến độ.
       - ../upstream:/app/curriculum/upstream:ro
       - ../lessons:/app/curriculum/lessons:ro

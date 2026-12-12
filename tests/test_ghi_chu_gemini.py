@@ -117,6 +117,25 @@ class GhiChuTests(unittest.TestCase):
         for s in [LID, "Trạng thái hiện tại (2026-12-10)", "Lỗi người học gặp", "# Bài giảng: " + LID, "bai_giang"]:
             self.assertIn(s, p)
 
+    def test_prompt_lists_figures(self):
+        figs = [{"file": "hinh/flow-1.svg", "title": "T", "caption": "C"}]
+        p = g.build_prompt(LID, "chat", "2026-12-10", figures=figs)
+        self.assertIn("--- HÌNH ---", p)
+        self.assertIn("hinh/flow-1.svg | T | C", p)
+        self.assertNotIn("mermaid", p)
+        self.assertNotIn("--- HÌNH ---", g.build_prompt(LID, "chat", "2026-12-10"))
+
+    def test_prompt_without_figures_never_mentions_images(self):
+        p = g.build_prompt(LID, "chat", "2026-12-10")
+        for w in ("ảnh", "HÌNH", "mermaid", "![caption]"):
+            self.assertNotIn(w, p)
+        self.assertIn("giữ nguyên các đoạn code quan trọng", p)
+
+    def test_run_passes_figures(self):
+        g.run(LID, self.chat, self.root, self.up, self.prog, call=self.fake, key="k", model="m", today="2026-12-10",
+              figures=[{"file": "hinh/flow-1.svg", "title": "T", "caption": "C"}])
+        self.assertIn("hinh/flow-1.svg", self.calls[0])
+
 
 if __name__ == "__main__":
     unittest.main()

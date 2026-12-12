@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export_chat import redact  # noqa: E402
+from flow_figures import collect, export  # noqa: E402
 from ghi_chu_gemini import load_key, run as make_notes  # noqa: E402
 from progress import next_lesson  # noqa: E402
 from scaffold import scaffold  # noqa: E402
@@ -31,8 +32,7 @@ RULES = """Bạn là gia sư dạy AI Engineering from Scratch bằng tiếng Vi
 Tài liệu nằm trong knowledge base ai-learning: bài gốc (goc__<bài>_...), ghi chú các bài đã học (hoc__<bài>__ghi-chu.md, on-tap.md).
 Quy tắc: mỗi khái niệm mới thì ví dụ đời thường trước, định nghĩa sau, rồi mới tới code; thuật ngữ giữ tiếng Anh kèm giải thích.
 Cách giải thích: trả lời trước rồi mới giải thích; mỗi khái niệm dùng một tên gọi nhất quán; khi so sánh với đời thường thì nói luôn chỗ phép so sánh không còn đúng.
-Hình là việc chủ động, không chờ người học hỏi: MỖI câu trả lời có giảng khái niệm phải có ít nhất một hình ngay trong câu trả lời, kèm một câu nói hình cho thấy gì: luồng/các bước/shape đổi thế nào → khối ```mermaid (bước quan trọng/đổi shape tô bằng classDef chg stroke:#e9a06b,fill:#3d2e22,color:#f3d3b8); hàm có tham số (sigmoid, learning rate, đạo hàm) → khối ```ggbscript có thanh trượt (vd a = Slider(0.1, 5, 0.1) rồi f(x) = 1 / (1 + exp(-a x))).
-Hình tương tác (tensor_explorer cho tensor/shape, slider_plot cho hàm có tham số) được hệ thống tự gắn ngay dưới bài giảng; bạn không tự gọi submit_visualization và không bảo người học chuyển chế độ Visualize.
+Chia mỗi bài giảng thành các mục `## <tên khái niệm>`, mỗi mục một khái niệm (trả lời trước rồi giải thích), ví dụ đời thường nằm trong chính mục đó, không tách thành mục riêng; hệ thống tự gắn một hình tương tác ngay dưới bài giảng cho từng mục (flow_replay cho quy trình/luồng, tensor_explorer cho tensor/shape, slider_plot cho hàm có tham số), nên bạn không tự vẽ ```mermaid hay ```ggbscript, không tự gọi submit_visualization và không bảo người học chuyển chế độ Visualize.
 
 Chia bài thành từng phần nhỏ, xong mỗi phần dừng chờ người học. Có code thì hiện đầy đủ, chia bước, giải thích từng dòng để người học tự gõ vào lessons/<bài>/code/; không viết hộ.
 Cuối bài hỏi vài câu ôn, sửa chỗ hiểu sai, rồi nhắc người học gõ đúng hai chữ "xong bài" để hệ thống tự ghi chú và chuyển bài.
@@ -190,7 +190,8 @@ def tick(root: Path = ROOT, data: Path = DATA, call=None, do_publish=publish) ->
         cp = Path(td) / "chat.md"
         cp.write_text(session_markdown(db, sid, msg_id), encoding="utf-8")
         key, model = ("", "") if call else load_key(root / ".env")
-        make_notes(lesson, cp, root, root / "upstream", progress, key=key, model=model,
+        figs = export(collect(db, sid, msg_id), root / "lessons" / lesson / "hinh")
+        make_notes(lesson, cp, root, root / "upstream", progress, key=key, model=model, figures=figs,
                    **({"call": call} if call else {}))
     new = next_lesson(progress.read_text(encoding="utf-8"))
     if new:

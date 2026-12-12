@@ -1,0 +1,145 @@
+{
+  "id": "flow_replay",
+  "version": "1.0.0",
+  "display_name": "Flow replay",
+  "description": "Replay a process or data flow step by step as a small diagram that lights up node by node and plays itself when scrolled into view (e.g. stable softmax, backprop, gradient descent loop, a data pipeline). Use when a lesson section explains a sequence of operations with concrete numbers.",
+  "author": "ai-learning",
+  "subjects": [
+    "machine learning",
+    "mathematics"
+  ],
+  "intents": [
+    "explain",
+    "explore"
+  ],
+  "render_target": "iframe",
+  "renderer_entry": "index.html",
+  "payload_format": "application/json",
+  "payload_kind": "json",
+  "payload_schema": {
+    "type": "object",
+    "required": [
+      "nodes",
+      "edges",
+      "steps",
+      "caption"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "nodes": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "label"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "kind": {
+              "enum": [
+                "input",
+                "op",
+                "output",
+                "warn"
+              ]
+            }
+          }
+        }
+      },
+      "edges": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 24
+            }
+          }
+        }
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "required": [
+            "lit",
+            "note"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lit": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              }
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        }
+      },
+      "caption": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    }
+  },
+  "prompt": "Trả về JSON mô tả một quy trình hoặc luồng dữ liệu đi qua từng bước, để người học xem hình tự chạy từng bước một. Bắt buộc: \"nodes\" (2–8 nút: id ngắn không trùng, label ≤ 60 ký tự, tuỳ chọn value ≤ 40 ký tự và kind là input | op | output | warn; dùng warn cho chỗ nguy hiểm hoặc sai như tràn số), \"edges\" (1–10 mũi tên from → to theo id nút; label là một động từ ngắn ≤ 24 ký tự, ví dụ \"trừ min\", \"chia khoảng\", \"gộp lại\"), \"steps\" (1–8 bước theo thứ tự chạy: \"lit\" là 1–2 id nút được làm sáng ở bước đó, \"values\" là {id: chữ} giá trị hiện ra ở bước đó, \"note\" là đúng một câu tiếng Việt ≤ 160 ký tự nói bước này làm gì), \"caption\" (một câu tiếng Việt tóm ý). Tuỳ chọn \"title\". Quy tắc: mọi số trong hình (value và note) lấy đúng từ đoạn bài giảng, hoặc là kết quả của chính phép tính trong đoạn áp lên số của đoạn (làm tròn tối đa 3 chữ số, tính đúng); không bịa số từ nguồn khác; nếu bài không có số thì để trống value. Nếu đoạn có thuật toán hoặc code: mỗi nút là một phép tính hay một dòng của thuật toán theo đúng thứ tự chạy, mỗi bước chạy đúng một phép tính trên ví dụ số của đoạn và hiện giá trị biến ngay sau phép tính đó trong \"values\" (ví dụ x − c = [−2, −1, 0]); thuật toán lặp thì mỗi bước là một vòng lặp cùng số liệu mới của vòng đó. Nút chưa được làm sáng thì mờ; mũi tên chỉ sáng khi cả hai đầu đã sáng. Nên đặt value của nút đầu vào ở \"nodes\", value của các nút còn lại ở \"values\" của bước tạo ra nó. Nếu quy trình có vòng lặp (ví dụ gradient descent lặp lại) thì vẽ cạnh quay lại từ nút cuối về nút đầu. Chỉ dùng id có trong \"nodes\". Ngoài các khoá trên thì không thêm khoá khác. Ví dụ mẫu bên dưới chỉ để học cấu trúc JSON: không dùng số hay ví dụ của nó.\nVí dụ đầy đủ (chuẩn hoá min-max cho [20, 30, 50]: trừ min → đo khoảng → chia khoảng, kèm nút warn cho trường hợp chia cho 0): {\"title\": \"Chuẩn hoá min-max\", \"nodes\": [{\"id\": \"x\", \"label\": \"Cột số liệu\", \"kind\": \"input\", \"value\": \"[20, 30, 50]\"}, {\"id\": \"bad\", \"label\": \"Chia cho 0\", \"kind\": \"warn\"}, {\"id\": \"lo\", \"label\": \"x − min\", \"kind\": \"op\"}, {\"id\": \"rg\", \"label\": \"Khoảng max − min\", \"kind\": \"op\"}, {\"id\": \"y\", \"label\": \"Số trong đoạn 0–1\", \"kind\": \"output\"}], \"edges\": [{\"from\": \"x\", \"to\": \"bad\", \"label\": \"chia thẳng\"}, {\"from\": \"x\", \"to\": \"lo\", \"label\": \"trừ min\"}, {\"from\": \"lo\", \"to\": \"rg\", \"label\": \"đo khoảng\"}, {\"from\": \"rg\", \"to\": \"y\", \"label\": \"chia khoảng\"}], \"steps\": [{\"lit\": [\"x\", \"bad\"], \"values\": {\"bad\": \"khoảng = 0 → lỗi\"}, \"note\": \"Nếu mọi số bằng nhau thì khoảng bằng 0 và phép chia bị hỏng.\"}, {\"lit\": [\"lo\"], \"values\": {\"lo\": \"[0, 10, 30]\"}, \"note\": \"Trừ min = 20 khỏi từng số: được 0, 10, 30.\"}, {\"lit\": [\"rg\"], \"values\": {\"rg\": \"khoảng = 30\"}, \"note\": \"Khoảng bằng max − min = 50 − 20 = 30.\"}, {\"lit\": [\"y\"], \"values\": {\"y\": \"[0, 0.33, 1]\"}, \"note\": \"Chia từng số cho 30: ra 0, 0.33, 1; mọi số nằm trong đoạn 0 đến 1.\"}], \"caption\": \"Min-max đưa dữ liệu về đoạn 0 đến 1 bằng cách trừ min rồi chia cho khoảng; nếu khoảng bằng 0 thì phải xử lý riêng.\"}",
+  "priority": 60
+}

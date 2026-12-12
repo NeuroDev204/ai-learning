@@ -1,0 +1,64 @@
+{
+  "title": "Đảo ngược mảng bằng hai con trỏ",
+  "array": [
+    4,
+    9,
+    1,
+    7
+  ],
+  "steps": [
+    {
+      "pointers": {
+        "i": 0,
+        "j": 3
+      },
+      "compare": [
+        0,
+        3
+      ],
+      "note": "Đặt i ở đầu (ô 0) và j ở cuối (ô 3)."
+    },
+    {
+      "pointers": {
+        "i": 0,
+        "j": 3
+      },
+      "swap": [
+        0,
+        3
+      ],
+      "done": [
+        0,
+        3
+      ],
+      "note": "Đổi chỗ ô 0 và ô 3: mảng thành [7, 9, 1, 4]."
+    },
+    {
+      "pointers": {
+        "i": 1,
+        "j": 2
+      },
+      "compare": [
+        1,
+        2
+      ],
+      "note": "Tăng i lên 1, giảm j xuống 2; i vẫn nhỏ hơn j nên làm tiếp."
+    },
+    {
+      "pointers": {
+        "i": 1,
+        "j": 2
+      },
+      "swap": [
+        1,
+        2
+      ],
+      "done": [
+        1,
+        2
+      ],
+      "note": "Đổi chỗ ô 1 và ô 2: mảng thành [7, 1, 9, 4]; i gặp j, xong."
+    }
+  ],
+  "caption": "Hai con trỏ đi từ hai đầu vào giữa, mỗi lần đổi chỗ một cặp, nên mảng được đảo ngược tại chỗ."
+}

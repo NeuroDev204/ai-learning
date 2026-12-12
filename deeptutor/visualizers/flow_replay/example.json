@@ -1,0 +1,93 @@
+{
+  "title": "Chuẩn hoá min-max",
+  "nodes": [
+    {
+      "id": "x",
+      "label": "Cột số liệu",
+      "kind": "input",
+      "value": "[20, 30, 50]"
+    },
+    {
+      "id": "bad",
+      "label": "Chia cho 0",
+      "kind": "warn"
+    },
+    {
+      "id": "lo",
+      "label": "x − min",
+      "kind": "op"
+    },
+    {
+      "id": "rg",
+      "label": "Khoảng max − min",
+      "kind": "op"
+    },
+    {
+      "id": "y",
+      "label": "Số trong đoạn 0–1",
+      "kind": "output"
+    }
+  ],
+  "edges": [
+    {
+      "from": "x",
+      "to": "bad",
+      "label": "chia thẳng"
+    },
+    {
+      "from": "x",
+      "to": "lo",
+      "label": "trừ min"
+    },
+    {
+      "from": "lo",
+      "to": "rg",
+      "label": "đo khoảng"
+    },
+    {
+      "from": "rg",
+      "to": "y",
+      "label": "chia khoảng"
+    }
+  ],
+  "steps": [
+    {
+      "lit": [
+        "x",
+        "bad"
+      ],
+      "values": {
+        "bad": "khoảng = 0 → lỗi"
+      },
+      "note": "Nếu mọi số bằng nhau thì khoảng bằng 0 và phép chia bị hỏng."
+    },
+    {
+      "lit": [
+        "lo"
+      ],
+      "values": {
+        "lo": "[0, 10, 30]"
+      },
+      "note": "Trừ min = 20 khỏi từng số: được 0, 10, 30."
+    },
+    {
+      "lit": [
+        "rg"
+      ],
+      "values": {
+        "rg": "khoảng = 30"
+      },
+      "note": "Khoảng bằng max − min = 50 − 20 = 30."
+    },
+    {
+      "lit": [
+        "y"
+      ],
+      "values": {
+        "y": "[0, 0.33, 1]"
+      },
+      "note": "Chia từng số cho 30: ra 0, 0.33, 1; mọi số nằm trong đoạn 0 đến 1."
+    }
+  ],
+  "caption": "Min-max đưa dữ liệu về đoạn 0 đến 1 bằng cách trừ min rồi chia cho khoảng; nếu khoảng bằng 0 thì phải xử lý riêng."
+}
